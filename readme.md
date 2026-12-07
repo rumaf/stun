@@ -2,10 +2,8 @@
 
 [![Build Status](https://github.com/rumaf/stun/actions/workflows/ci.yml/badge.svg)](https://github.com/rumaf/stun/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/stun.svg)](https://npmjs.org/package/stun)
-[![node](https://img.shields.io/node/v/stun.svg)](https://npmjs.org/package/stun)
+[![node](https://img.shields.io/badge/node-%3E%3D22.12-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![license](https://img.shields.io/npm/l/stun.svg)](https://npmjs.org/package/stun)
-[![downloads](https://img.shields.io/npm/dm/stun.svg)](https://npmjs.org/package/stun)
-[![Gitter chat](https://badges.gitter.im/nodertc.png)](https://gitter.im/nodertc/community)
 
 Session Traversal Utilities for NAT (STUN) server. Implements [RFC8489](https://www.rfc-editor.org/rfc/rfc8489.html) and [RFC7064](https://www.rfc-editor.org/rfc/rfc7064.html) with partial support for [RFC8656](https://www.rfc-editor.org/rfc/rfc8656.html), [RFC8445](https://www.rfc-editor.org/rfc/rfc8445.html) and [RFC5780](https://www.rfc-editor.org/rfc/rfc5780.html).
 
