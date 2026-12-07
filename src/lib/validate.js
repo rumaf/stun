@@ -1,7 +1,7 @@
 'use strict';
 
 const crypto = require('crypto');
-const crc32 = require('turbo-crc32/crc32');
+const { crc32 } = require('zlib');
 const constants = require('./constants');
 const encode = require('../message/encode');
 
