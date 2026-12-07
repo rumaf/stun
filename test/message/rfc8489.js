@@ -122,3 +122,37 @@ test("ALTERNATE-DOMAIN roundtrip", () => {
   assert.equal(decode(message.toBuffer()).getAlternateDomain(), "stun.example.org");
   assert.throws(() => message.addAlternateDomain(5), TypeError);
 });
+
+test("constants match the IANA STUN registry", () => {
+  assert.equal(constants.STUN_CODE_UNAUTHORIZED, 401);
+  assert.equal(constants.STUN_REASON_UNAUTHORIZED, "Unauthenticated");
+  assert.equal(constants.STUN_REASON_TRY_ALTERNATE, "Try Alternate");
+  assert.equal(constants.STUN_CODE_ADDRESS_FAMILY_NOT_SUPPORTED, 440);
+  assert.equal(constants.STUN_CODE_PEER_ADDRESS_FAMILY_MISMATCH, 443);
+  assert.equal(constants.STUN_ATTR_REQUESTED_ADDRESS_FAMILY, 0x0017);
+  assert.equal(constants.STUN_ATTR_ACCESS_TOKEN, 0x001b);
+  assert.equal(constants.STUN_ATTR_CONNECTION_ID, 0x002a);
+  assert.equal(constants.STUN_ATTR_TRANSACTION_TRANSMIT_COUNTER, 0x8025);
+  assert.equal(constants.STUN_ATTR_CACHE_TIMEOUT, 0x8027);
+  assert.equal(constants.STUN_ATTR_THIRD_PARTY_AUTHORIZATION, 0x802e);
+  assert.equal(constants.STUN_ATTR_MOBILITY_TICKET, 0x8030);
+  // removed: GICE-only / unassigned values
+  assert.equal(constants.STUN_CODE_STALE_CREDENTIALS, undefined);
+  assert.equal(constants.STUN_CODE_GLOBAL_FAILURE, undefined);
+  assert.equal(constants.STUN_ATTR_ORIGIN, undefined);
+});
+
+test("registered TURN/auth attributes round-trip", () => {
+  const message = build();
+  message.addAttribute(constants.STUN_ATTR_REQUESTED_ADDRESS_FAMILY, Buffer.from([2, 0, 0, 0]));
+  message.addAttribute(constants.STUN_ATTR_ACCESS_TOKEN, Buffer.from("token"));
+  message.addAttribute(constants.STUN_ATTR_CONNECTION_ID, 7);
+  message.addAttribute(constants.STUN_ATTR_CACHE_TIMEOUT, 600);
+
+  const response = decode(message.toBuffer());
+  const value = (type) => response.getAttribute(type).value;
+  assert.deepEqual(value(constants.STUN_ATTR_REQUESTED_ADDRESS_FAMILY), Buffer.from([2, 0, 0, 0]));
+  assert.deepEqual(value(constants.STUN_ATTR_ACCESS_TOKEN), Buffer.from("token"));
+  assert.equal(value(constants.STUN_ATTR_CONNECTION_ID), 7);
+  assert.equal(value(constants.STUN_ATTR_CACHE_TIMEOUT), 600);
+});

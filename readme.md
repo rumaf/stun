@@ -8,7 +8,7 @@
 [![Coverage Status](https://coveralls.io/repos/github/msimerson/stun/badge.svg?branch=master)](https://coveralls.io/github/rumaf/stun)
 [![Gitter chat](https://badges.gitter.im/nodertc.png)](https://gitter.im/nodertc/community)
 
-Session Traversal Utilities for NAT (STUN) server. Implements [RFC5389](https://tools.ietf.org/html/rfc5389) with partial support [RFC5766](https://tools.ietf.org/html/rfc5766), [RFC5245](https://tools.ietf.org/html/rfc5245), [RFC5780](https://tools.ietf.org/html/rfc5780).
+Session Traversal Utilities for NAT (STUN) server. Implements [RFC8489](https://www.rfc-editor.org/rfc/rfc8489.html) and [RFC7064](https://www.rfc-editor.org/rfc/rfc7064.html) with partial support for [RFC8656](https://www.rfc-editor.org/rfc/rfc8656.html), [RFC8445](https://www.rfc-editor.org/rfc/rfc8445.html) and [RFC5780](https://www.rfc-editor.org/rfc/rfc5780.html).
 
 ### Support
 
@@ -122,7 +122,7 @@ Creates an `StunRequest` object of the specified `type` with random `transaction
 
 #### `createTransaction(): Buffer`
 
-Create transaction id for STUN message. Follow [RFC5389](https://tools.ietf.org/html/rfc5389).
+Create transaction id for STUN message. Follow [RFC8489](https://www.rfc-editor.org/rfc/rfc8489.html).
 
 <a name="create-server" />
 
@@ -288,7 +288,6 @@ Adds a `type` attribute to the current message. The `type` argument should be on
 - `STUN_ATTR_REALM`
 - `STUN_ATTR_NONCE`
 - `STUN_ATTR_SOFTWARE`
-- `STUN_ATTR_ORIGIN`
 - `STUN_ATTR_USE_CANDIDATE`
 - `STUN_ATTR_ICE_CONTROLLED`
 - `STUN_ATTR_ICE_CONTROLLING`
@@ -352,7 +351,7 @@ stunMsg.addAttribute(
 
 Adds a `MAPPED-ADDRESS` attribute to the message.
 
-See [RFC5389](https://tools.ietf.org/html/rfc5389#section-15.1)
+See [RFC5389](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.1)
 
 <a name="class-stun-message-add-alternate-server" />
 
@@ -360,7 +359,7 @@ See [RFC5389](https://tools.ietf.org/html/rfc5389#section-15.1)
 
 Adds a `ALTERNATE-SERVER` attribute to the message.
 
-See [RFC5389](https://tools.ietf.org/html/rfc5389#section-15.11)
+See [RFC5389](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.15)
 
 <a name="class-stun-message-add-xor-address" />
 
@@ -368,7 +367,7 @@ See [RFC5389](https://tools.ietf.org/html/rfc5389#section-15.11)
 
 Adds a `XOR-MAPPED-ADDRESS` attribute to the message.
 
-See [RFC5389](https://tools.ietf.org/html/rfc5389#section-15.2)
+See [RFC5389](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.2)
 
 <a name="class-stun-message-add-username" />
 
@@ -376,7 +375,7 @@ See [RFC5389](https://tools.ietf.org/html/rfc5389#section-15.2)
 
 Adds a `USERNAME` attribute to the message.
 
-See [RFC5389](https://tools.ietf.org/html/rfc5389#section-15.3)
+See [RFC5389](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.3)
 
 <a name="class-stun-message-add-realm" />
 
@@ -384,7 +383,7 @@ See [RFC5389](https://tools.ietf.org/html/rfc5389#section-15.3)
 
 Adds a `REALM` attribute to the message.
 
-See [RFC5389](https://tools.ietf.org/html/rfc5389#section-15.7)
+See [RFC5389](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.9)
 
 <a name="class-stun-message-add-nonce" />
 
@@ -392,7 +391,7 @@ See [RFC5389](https://tools.ietf.org/html/rfc5389#section-15.7)
 
 Adds a `NONCE` attribute to the message.
 
-See [RFC5389](https://tools.ietf.org/html/rfc5389#section-15.8)
+See [RFC5389](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.10)
 
 <a name="class-stun-message-add-software" />
 
@@ -400,7 +399,7 @@ See [RFC5389](https://tools.ietf.org/html/rfc5389#section-15.8)
 
 Adds a `SOFTWARE` attribute to the message.
 
-See [RFC5389](https://tools.ietf.org/html/rfc5389#section-15.10)
+See [RFC5389](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.14)
 
 <a name="class-stun-message-add-unknown-attributes" />
 
@@ -408,7 +407,7 @@ See [RFC5389](https://tools.ietf.org/html/rfc5389#section-15.10)
 
 Adds a `UNKNOWN-ATTRIBUTES` attribute to the message.
 
-See [RFC5389](https://tools.ietf.org/html/rfc5389#section-15.9)
+See [RFC5389](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.13)
 
 <a name="class-stun-message-add-error" />
 
@@ -416,7 +415,7 @@ See [RFC5389](https://tools.ietf.org/html/rfc5389#section-15.9)
 
 Adds a `ERROR-CODE` attribute to the message.
 
-See [RFC5389](https://tools.ietf.org/html/rfc5389#section-15.6)
+See [RFC5389](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.8)
 
 <a name="class-stun-message-add-priority" />
 
@@ -598,7 +597,7 @@ stunMsg.getAttribute(STUN_ATTR_MAPPED_ADDRESS).value; // object
 
 #### **`constants: object`**
 
-These are the types of STUN messages defined in [RFC5389](https://tools.ietf.org/html/rfc5389):
+These are the types of STUN messages defined in [RFC8489](https://www.rfc-editor.org/rfc/rfc8489.html):
 
 - `STUN_BINDING_REQUEST`
 - `STUN_BINDING_INDICATION`
@@ -629,7 +628,7 @@ These are the types of STUN messages defined in [RFC5766](https://tools.ietf.org
 - `STUN_CHANNEL_BIND_RESPONSE`
 - `STUN_CHANNEL_BIND_ERROR_RESPONSE`
 
-Thsese are all known STUN attributes, defined in [RFC5389](https://tools.ietf.org/html/rfc5389) and elsewhere:
+Thsese are all known STUN attributes, defined in [RFC8489](https://www.rfc-editor.org/rfc/rfc8489.html) and elsewhere:
 
 - `STUN_ATTR_MAPPED_ADDRESS`
 - `STUN_ATTR_USERNAME`
@@ -642,7 +641,6 @@ Thsese are all known STUN attributes, defined in [RFC5389](https://tools.ietf.or
 - `STUN_ATTR_SOFTWARE`
 - `STUN_ATTR_ALTERNATE_SERVER`
 - `STUN_ATTR_FINGERPRINT`
-- `STUN_ATTR_ORIGIN`
 - `STUN_ATTR_RETRANSMIT_COUNT`
 - `STUN_ATTR_PRIORITY`
 - `STUN_ATTR_USE_CANDIDATE`
@@ -659,27 +657,42 @@ Thsese are all known STUN attributes, defined in [RFC5389](https://tools.ietf.or
 - `STUN_ATTR_REQUESTED_TRANSPORT`
 - `STUN_ATTR_DONT_FRAGMENT`
 - `STUN_ATTR_RESERVATION_TOKEN`
+- `STUN_ATTR_REQUESTED_ADDRESS_FAMILY`
+- `STUN_ATTR_ADDITIONAL_ADDRESS_FAMILY`
+- `STUN_ATTR_ADDRESS_ERROR_CODE`
+- `STUN_ATTR_ICMP`
+- `STUN_ATTR_ACCESS_TOKEN`
+- `STUN_ATTR_THIRD_PARTY_AUTHORIZATION`
+- `STUN_ATTR_MOBILITY_TICKET`
+- `STUN_ATTR_CONNECTION_ID`
+- `STUN_ATTR_CACHE_TIMEOUT`
+- `STUN_ATTR_TRANSACTION_TRANSMIT_COUNTER`
+- `STUN_ATTR_MESSAGE_INTEGRITY_SHA256`
+- `STUN_ATTR_PASSWORD_ALGORITHM`
+- `STUN_ATTR_PASSWORD_ALGORITHMS`
+- `STUN_ATTR_USERHASH`
+- `STUN_ATTR_ALTERNATE_DOMAIN`
 - `STUN_ATTR_CHANGE_REQUEST`
 - `STUN_ATTR_PADDING`
 - `STUN_ATTR_RESPONSE_PORT`
 - `STUN_ATTR_RESPONSE_ORIGIN`
 - `STUN_ATTR_OTHER_ADDRESS`
 
-These are the types of STUN error codes defined in [RFC5389](https://tools.ietf.org/html/rfc5389) and elsewhere:
+These are the types of STUN error codes defined in [RFC8489](https://www.rfc-editor.org/rfc/rfc8489.html) and elsewhere:
 
 - `STUN_CODE_TRY_ALTERNATE`
 - `STUN_CODE_BAD_REQUEST`
 - `STUN_CODE_UNAUTHORIZED`
 - `STUN_CODE_UNKNOWN_ATTRIBUTE`
-- `STUN_CODE_STALE_CREDENTIALS`
 - `STUN_CODE_STALE_NONCE`
 - `STUN_CODE_SERVER_ERROR`
-- `STUN_CODE_GLOBAL_FAILURE`
 - `STUN_CODE_ROLE_CONFLICT`
 - `STUN_CODE_FORBIDDEN`
 - `STUN_CODE_ALLOCATION_MISMATCH`
+- `STUN_CODE_ADDRESS_FAMILY_NOT_SUPPORTED`
 - `STUN_CODE_WRONG_CREDENTIALS`
 - `STUN_CODE_UNSUPPORTED_PROTOCOL`
+- `STUN_CODE_PEER_ADDRESS_FAMILY_MISMATCH`
 - `STUN_CODE_ALLOCATION_QUOTA`
 - `STUN_CODE_INSUFFICIENT_CAPACITY`
 
@@ -689,16 +702,22 @@ These are the strings for the error codes above:
 - `STUN_REASON_BAD_REQUEST`
 - `STUN_REASON_UNAUTHORIZED`
 - `STUN_REASON_UNKNOWN_ATTRIBUTE`
-- `STUN_REASON_STALE_CREDENTIALS`
 - `STUN_REASON_STALE_NONCE`
 - `STUN_REASON_SERVER_ERROR`
 - `STUN_REASON_ROLE_CONFLICT`
 - `STUN_REASON_FORBIDDEN`
 - `STUN_REASON_ALLOCATION_MISMATCH`
+- `STUN_REASON_ADDRESS_FAMILY_NOT_SUPPORTED`
 - `STUN_REASON_WRONG_CREDENTIALS`
 - `STUN_REASON_UNSUPPORTED_PROTOCOL`
+- `STUN_REASON_PEER_ADDRESS_FAMILY_MISMATCH`
 - `STUN_REASON_ALLOCATION_QUOTA`
 - `STUN_REASON_INSUFFICIENT_CAPACITY`
+
+Password algorithms (RFC 8489):
+
+- `STUN_PASSWORD_ALGORITHM_MD5`
+- `STUN_PASSWORD_ALGORITHM_SHA_256`
 
 <a name="class-stun-error" />
 

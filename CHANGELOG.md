@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `StunResponse#getMessageIntegritySha256()`, `getUserhash()`, `getPasswordAlgorithm()`, `getPasswordAlgorithms()`, `getAlternateDomain()`
   - `validateMessageIntegritySha256()`
   - constants `STUN_ATTR_*` for the new attributes and `STUN_PASSWORD_ALGORITHM_MD5` / `STUN_PASSWORD_ALGORITHM_SHA_256`
+- RFC 8656 / 7635 / 8016 / 6062 / 7982 / 5780 attribute and error-code constants from the IANA STUN registry (`REQUESTED_ADDRESS_FAMILY`, `ACCESS_TOKEN`, `MOBILITY_TICKET`, `CONNECTION_ID`, `CACHE_TIMEOUT`, `TRANSACTION_TRANSMIT_COUNTER`, error codes 440 and 443, ...).
 - RFC 7064 `stuns:` URIs: `request("stuns://host")` uses TLS over TCP, default port 5349. Options `rejectUnauthorized` and `ca`.
 - Tests for the CLI server, TLS requests and every RFC 8489 attribute.
 - `release.yml` workflow publishing to npm with provenance.
@@ -24,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **Breaking:** requires Node.js >= 22.2.
+- **Breaking:** RFC 3489 ("classic STUN") messages are no longer supported. The magic cookie is required: `StunServer` silently drops datagrams without it, `decode()` throws. `StunMessage#isLegacy()` and `kStunLegacyTransactionIdLength` are removed.
+- **Breaking:** `stuns:` URLs must use a host name, IP literals are rejected (RFC 8489 section 8).
+- **Breaking:** constants follow the IANA registry: reason of 401 is "Unauthenticated", 300 is "Try Alternate". Removed `STUN_CODE_STALE_CREDENTIALS`, `STUN_CODE_GLOBAL_FAILURE` and `STUN_ATTR_ORIGIN` (GICE-only or unassigned).
+- `MESSAGE-INTEGRITY` and `MESSAGE-INTEGRITY-SHA256` can be used together (RFC 8489 section 9.1.2).
 - **Breaking:** `request()` returns a promise only. Callbacks are no longer supported.
 - **Breaking:** debug logging uses `NODE_DEBUG=stun` (was `DEBUG=stun:request`).
 - **Breaking:** `addUsername()` limit is 512 bytes (was 513 characters); `addPriority()` takes an unsigned 32-bit integer.
@@ -45,7 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CLI: the server listened on an unbound socket and never answered; replies now carry the request transaction id.
 - Error codes were decoded as `errorClass * (code + 100)`; now `errorClass * 100 + code`.
 - `StunResponse#getFingerprint()` and `getPriority()` always returned `undefined`.
-- Retry timeout overflowed for large values (`<<`); now `timeout * 2 ** retries`.
+- Retry timeout overflowed for large values (`<<`); now `timeout * 2 ** retries`. After the last transmission the client waits `16 * RTO` (RFC 8489 section 6.2.1), so a transaction fails after 39.5 s with defaults, was 63.5 s.
 - `MESSAGE-INTEGRITY` is compared in constant time.
 - `decode()` rejects messages shorter than 20 or longer than 65535 bytes.
 

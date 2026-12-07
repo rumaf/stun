@@ -134,7 +134,7 @@ class StunRequest extends StunMessage {
     if (Buffer.byteLength(username) > 512) {
       throw new Error(
         "Username should be less than 513 bytes, see" +
-          " https://tools.ietf.org/html/rfc5389#section-15.3",
+          " https://www.rfc-editor.org/rfc/rfc8489.html#section-14.3",
       );
     }
     return this.addAttribute(attributeType.USERNAME, username);
@@ -155,7 +155,7 @@ class StunRequest extends StunMessage {
     // value MUST be between 0 and 99.
     if (code < 300 || code > 699) {
       throw new Error(
-        "Error code should between 300 - 699, see https://tools.ietf.org/html/rfc5389#section-15.6",
+        "Error code should between 300 - 699, see https://www.rfc-editor.org/rfc/rfc8489.html#section-14.8",
       );
     }
 

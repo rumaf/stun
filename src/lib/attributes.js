@@ -43,7 +43,6 @@ function getValueType(attributeType_) {
     case attributeType.REALM:
     case attributeType.NONCE:
     case attributeType.SOFTWARE:
-    case attributeType.ORIGIN:
     case attributeType.DATA:
     case attributeType.EVEN_PORT:
     case attributeType.RESERVATION_TOKEN:
@@ -52,6 +51,14 @@ function getValueType(attributeType_) {
     case attributeType.MESSAGE_INTEGRITY_SHA256:
     case attributeType.USERHASH:
     case attributeType.ALTERNATE_DOMAIN:
+    case attributeType.REQUESTED_ADDRESS_FAMILY:
+    case attributeType.ADDITIONAL_ADDRESS_FAMILY:
+    case attributeType.ADDRESS_ERROR_CODE:
+    case attributeType.ICMP:
+    case attributeType.ACCESS_TOKEN:
+    case attributeType.THIRD_PARTY_AUTHORIZATION:
+    case attributeType.MOBILITY_TICKET:
+    case attributeType.TRANSACTION_TRANSMIT_COUNTER:
       return attributeValueType.BYTE_STRING;
 
     case attributeType.PASSWORD_ALGORITHM:
@@ -75,6 +82,8 @@ function getValueType(attributeType_) {
     case attributeType.LIFETIME:
     case attributeType.REQUESTED_TRANSPORT:
     case attributeType.CHANGE_REQUEST:
+    case attributeType.CONNECTION_ID:
+    case attributeType.CACHE_TIMEOUT:
       return attributeValueType.UINT32;
 
     case attributeType.USE_CANDIDATE:

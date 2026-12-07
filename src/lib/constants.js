@@ -1,7 +1,7 @@
 "use strict";
 
 // This file contains various constants of the STUN protocol, as specified
-// in RFC 5389, and its descendants.
+// in RFC 8489 (which obsoletes RFC 5389), and its descendants.
 
 const { createMessageType } = require("./util");
 
@@ -55,19 +55,19 @@ const errorCode = {
   BAD_REQUEST: 400,
   UNAUTHORIZED: 401,
   UNKNOWN_ATTRIBUTE: 420,
-  STALE_CREDENTIALS: 430, // GICE only
   STALE_NONCE: 438,
   SERVER_ERROR: 500,
-  GLOBAL_FAILURE: 600,
 
   // RFC 5245-defined errors.
   ROLE_CONFLICT: 487,
 
-  // RFC 5766-defined errors.
+  // RFC 8656-defined errors.
   FORBIDDEN: 403,
   ALLOCATION_MISMATCH: 437,
+  ADDRESS_FAMILY_NOT_SUPPORTED: 440,
   WRONG_CREDENTIALS: 441,
   UNSUPPORTED_PROTOCOL: 442,
+  PEER_ADDRESS_FAMILY_MISMATCH: 443,
   ALLOCATION_QUOTA: 486,
   INSUFFICIENT_CAPACITY: 508,
 };
@@ -77,22 +77,23 @@ const errorNames = Object.keys(errorCode).reduce(errorNameReducer, new Map());
 
 // Strings for the error codes above.
 const errorReason = {
-  TRY_ALTERNATE: "Try Alternate Server",
+  TRY_ALTERNATE: "Try Alternate",
   BAD_REQUEST: "Bad Request",
-  UNAUTHORIZED: "Unauthorized",
+  UNAUTHORIZED: "Unauthenticated",
   UNKNOWN_ATTRIBUTE: "Unknown Attribute",
-  STALE_CREDENTIALS: "Stale Credentials",
   STALE_NONCE: "Stale Nonce",
   SERVER_ERROR: "Server Error",
 
   // RFC 5245-defined errors.
   ROLE_CONFLICT: "Role Conflict",
 
-  // RFC 5766-defined errors.
+  // RFC 8656-defined errors.
   FORBIDDEN: "Forbidden",
   ALLOCATION_MISMATCH: "Allocation Mismatch",
+  ADDRESS_FAMILY_NOT_SUPPORTED: "Address Family not Supported",
   WRONG_CREDENTIALS: "Wrong Credentials",
   UNSUPPORTED_PROTOCOL: "Unsupported Transport Protocol",
+  PEER_ADDRESS_FAMILY_MISMATCH: "Peer Address Family Mismatch",
   ALLOCATION_QUOTA: "Allocation Quota Reached",
   INSUFFICIENT_CAPACITY: "Insufficient Capacity",
 };
@@ -117,7 +118,9 @@ const attributeType = {
   SOFTWARE: 0x8022,
   ALTERNATE_SERVER: 0x8023,
   FINGERPRINT: 0x8028,
-  ORIGIN: 0x802f,
+
+  // RFC 7982
+  TRANSACTION_TRANSMIT_COUNTER: 0x8025,
 
   // Google
   RETRANSMIT_COUNT: 0xff00,
@@ -147,10 +150,27 @@ const attributeType = {
   DONT_FRAGMENT: 0x001a,
   RESERVATION_TOKEN: 0x0022,
 
+  // RFC 8656 TURN attributes.
+  REQUESTED_ADDRESS_FAMILY: 0x0017,
+  ADDITIONAL_ADDRESS_FAMILY: 0x8000,
+  ADDRESS_ERROR_CODE: 0x8001,
+  ICMP: 0x8004,
+
+  // RFC 7635 STUN/TURN authorization with OAuth.
+  ACCESS_TOKEN: 0x001b,
+  THIRD_PARTY_AUTHORIZATION: 0x802e,
+
+  // RFC 8016 TURN mobility.
+  MOBILITY_TICKET: 0x8030,
+
+  // RFC 6062 TURN over TCP.
+  CONNECTION_ID: 0x002a,
+
   // RFC5780-defined attributes.
   CHANGE_REQUEST: 0x0003,
   PADDING: 0x0026,
   RESPONSE_PORT: 0x0027,
+  CACHE_TIMEOUT: 0x8027,
   RESPONSE_ORIGIN: 0x802b,
   OTHER_ADDRESS: 0x802c,
 

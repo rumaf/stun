@@ -24,7 +24,7 @@ if (options.help) {
 
   Options:
     --port, -p      Specified a port on which the STUN server are bound
-                    Default port is 3478 defined in RFC5389.
+                    Default port is 3478 defined in RFC8489.
   `);
 
   process.exit(0);
