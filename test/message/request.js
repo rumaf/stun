@@ -429,6 +429,5 @@ test("addUsername limit is 512 bytes", () => {
   const message = new StunRequest();
   assert.doesNotThrow(() => message.addUsername("a".repeat(512)));
   assert.throws(() => message.addUsername("a".repeat(513)), /less than 513 bytes/i);
-  // 257 two-byte chars = 514 bytes
   assert.throws(() => message.addUsername("é".repeat(257)), /less than 513 bytes/i);
 });

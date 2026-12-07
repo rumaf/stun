@@ -761,6 +761,8 @@ Pull requests are squash-merged, and the PR title becomes the commit message. It
 
 Releases are automated. [release-please](https://github.com/googleapis/release-please) keeps a release PR open that bumps the version and writes `CHANGELOG.md`. Merging it tags the release, creates the GitHub release and publishes to npm. Do not edit the changelog or the version by hand.
 
+One-time setup for maintainers: allow GitHub Actions to create pull requests (repository Settings, Actions, General), and register `release.yml` as a trusted publisher for the package on npmjs.com.
+
 ## License
 
 MIT, 2017-2025 (c) Dmitriy Tsvettsikh

@@ -134,7 +134,6 @@ test("constants match the IANA STUN registry", () => {
   assert.equal(constants.STUN_ATTR_CACHE_TIMEOUT, 0x8027);
   assert.equal(constants.STUN_ATTR_THIRD_PARTY_AUTHORIZATION, 0x802e);
   assert.equal(constants.STUN_ATTR_MOBILITY_TICKET, 0x8030);
-  // removed: GICE-only / unassigned values
   assert.equal(constants.STUN_CODE_STALE_CREDENTIALS, undefined);
   assert.equal(constants.STUN_CODE_GLOBAL_FAILURE, undefined);
   assert.equal(constants.STUN_ATTR_ORIGIN, undefined);

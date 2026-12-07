@@ -1,20 +1,6 @@
 import * as constants from "../lib/constants.js";
 import StunAttribute from "./stun-attribute.js";
 
-/**
- * This class implements the RFC 8489 PASSWORD-ALGORITHM attribute (0x001D).
- *
- * Wire format:
- *   0                   1                   2                   3
- *   0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
- *   +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
- *   |          Algorithm            |  Algorithm Parameters Length  |
- *   +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
- *   |                    Algorithm Parameters (variable)            |
- *   +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
- *
- * Padding to a 4-byte boundary is handled by the outer STUN encoder.
- */
 export default class StunPasswordAlgorithmAttribute extends StunAttribute {
   #algorithm;
   #params;
@@ -31,7 +17,6 @@ export default class StunPasswordAlgorithmAttribute extends StunAttribute {
   }
 
   /**
-   * Create instance from a raw value buffer (used during decode).
    * @param {number} type
    * @param {Buffer} value
    * @param {object} owner
@@ -47,7 +32,6 @@ export default class StunPasswordAlgorithmAttribute extends StunAttribute {
   }
 
   /**
-   * Get attribute value.
    * @returns {{ algorithm: number, params: Buffer }}
    */
   get value() {
@@ -55,7 +39,6 @@ export default class StunPasswordAlgorithmAttribute extends StunAttribute {
   }
 
   /**
-   * Get type of attribute value.
    * @returns {number}
    */
   get valueType() {
@@ -63,7 +46,6 @@ export default class StunPasswordAlgorithmAttribute extends StunAttribute {
   }
 
   /**
-   * Set attribute value.
    * @param {{ algorithm: number, params?: Buffer }} value
    * @returns {boolean}
    */
@@ -75,7 +57,6 @@ export default class StunPasswordAlgorithmAttribute extends StunAttribute {
   }
 
   /**
-   * Encode to buffer (raw value, without the outer STUN attribute header).
    * @returns {Buffer}
    */
   toBuffer() {

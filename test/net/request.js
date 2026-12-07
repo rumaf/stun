@@ -1,6 +1,7 @@
 import { test, mock, before, after } from "node:test";
 import assert from "node:assert/strict";
 import dgram from "node:dgram";
+import Emitter from "node:events";
 import { request } from "../../src/net/request.js";
 import StunResponse from "../../src/message/response.js";
 import { createMessage } from "../../src/lib/create-message.js";
@@ -8,7 +9,6 @@ import { messageType, eventNames } from "../../src/lib/constants.js";
 import StunServer from "../../src/net/dgram-server.js";
 import { createServer } from "../../src/net/create-server.js";
 
-// Local STUN server so the tests need no internet.
 let local;
 let socket;
 let url;
@@ -74,11 +74,9 @@ test("retransmission schedule follows RFC 8489 section 6.2.1", async (t) => {
     outcome = error.message;
   });
 
-  // first transmission happens on the next tick
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(server.send.mock.callCount(), 1);
 
-  // 7 transmissions in total: t = 0, 500, 1500, 3500, 7500, 15500, 31500
   let elapsed = 0;
   for (const [at, sent] of [
     [500, 2],
@@ -93,7 +91,6 @@ test("retransmission schedule follows RFC 8489 section 6.2.1", async (t) => {
     assert.equal(server.send.mock.callCount(), sent, `sends at ${at}ms`);
   }
 
-  // final wait is Rm * RTO = 8000ms, so the transaction fails at 39500ms
   t.mock.timers.tick(39499 - elapsed);
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(outcome, "pending");
@@ -102,4 +99,33 @@ test("retransmission schedule follows RFC 8489 section 6.2.1", async (t) => {
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(outcome, "timeout");
   assert.equal(server.send.mock.callCount(), 7);
+});
+
+test("a server error rejects the request", async () => {
+  const fake = Object.assign(new Emitter(), { send: mock.fn() });
+  const server = new StunServer(fake);
+
+  const pending = request("127.0.0.1:9", { server, retries: 0 });
+  await new Promise((resolve) => setImmediate(resolve));
+  server.emit("error", new Error("boom"));
+
+  await assert.rejects(pending, /boom/);
+});
+
+test("responses with another transaction id are ignored", async () => {
+  const fake = Object.assign(new Emitter(), { send: mock.fn() });
+  const server = new StunServer(fake);
+  const message = createMessage(messageType.BINDING_REQUEST);
+
+  const pending = request("127.0.0.1:9", { server, message, retries: 0 });
+  await new Promise((resolve) => setImmediate(resolve));
+
+  const stranger = createMessage(messageType.BINDING_RESPONSE);
+  fake.emit("message", stranger.toBuffer(), { address: "127.0.0.1", port: 9 });
+
+  const answer = createMessage(messageType.BINDING_RESPONSE, message.transactionId);
+  fake.emit("message", answer.toBuffer(), { address: "127.0.0.1", port: 9 });
+
+  const response = await pending;
+  assert.deepEqual(response.transactionId, message.transactionId);
 });

@@ -6,10 +6,7 @@ export { tlsRequest };
 const STUN_HEADER_LENGTH = 20;
 
 /**
- * Send a STUN binding request over TLS-over-TCP (RFC 7064 `stuns:` scheme).
  *
- * STUN over TCP/TLS uses no extra framing: the 2-byte length field in the
- * STUN header gives the message boundary (RFC 8489 section 6.2.2).
  *
  * @param {string} hostname
  * @param {number} port

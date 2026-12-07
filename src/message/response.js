@@ -159,7 +159,6 @@ export default class StunResponse extends StunMessage {
   }
 
   /**
-   * Get MESSAGE_INTEGRITY_SHA256 attribute (RFC 8489).
    * @returns {Buffer}
    */
   getMessageIntegritySha256() {
@@ -167,7 +166,6 @@ export default class StunResponse extends StunMessage {
   }
 
   /**
-   * Get USERHASH attribute (RFC 8489).
    * @returns {Buffer} 32-byte SHA-256 hash of "username:realm".
    */
   getUserhash() {
@@ -175,7 +173,6 @@ export default class StunResponse extends StunMessage {
   }
 
   /**
-   * Get PASSWORD_ALGORITHM attribute (RFC 8489).
    * @returns {{ algorithm: number, params: Buffer }|undefined}
    */
   getPasswordAlgorithm() {
@@ -183,7 +180,6 @@ export default class StunResponse extends StunMessage {
   }
 
   /**
-   * Get PASSWORD_ALGORITHMS attribute (RFC 8489).
    * @returns {Array<{algorithm: number, params: Buffer}>|undefined}
    */
   getPasswordAlgorithms() {
@@ -191,7 +187,6 @@ export default class StunResponse extends StunMessage {
   }
 
   /**
-   * Get ALTERNATE_DOMAIN attribute (RFC 8489).
    * @returns {string|undefined}
    */
   getAlternateDomain() {

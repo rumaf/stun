@@ -1,8 +1,5 @@
 name: PR title
 
-# Squash-merging uses the PR title as the commit message, and release-please reads
-# it to pick the next version and write the changelog. Format: type(scope): subject
-# Use "type!:" or a "BREAKING CHANGE:" footer for a major release.
 on:
   pull_request_target:
     types: [opened, edited, synchronize, reopened]

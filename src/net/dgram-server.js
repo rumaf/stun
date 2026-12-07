@@ -90,8 +90,6 @@ export default class StunServer extends Emitter {
    * @param {Object} rinfo
    */
   #onMessage(message, rinfo) {
-    // RFC 8489 section 5: the two most significant bits are zero and the
-    // magic cookie is always present. Anything else is not STUN, drop it.
     if (
       message.length < 20 ||
       message[0] > 3 ||

@@ -15,8 +15,6 @@ export default class StunMessage {
   #cookie = constants.kStunMagicCookie;
   #attributes = [];
 
-  // Package-internal accessors for StunRequest, encode.js and decode.js.
-  // Not part of the public API.
   get _type() {
     return this.#type;
   }
@@ -46,7 +44,6 @@ export default class StunMessage {
   }
 
   /**
-   * Copy the header fields of a decoded packet. Used by decode.js.
    * @param {{type: number, transaction: Buffer, cookie: number}} header
    */
   _initHeader(header) {

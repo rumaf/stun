@@ -1,24 +1,6 @@
 import * as constants from "../lib/constants.js";
 import StunAttribute from "./stun-attribute.js";
 
-/**
- * This class implements the RFC 8489 PASSWORD-ALGORITHMS attribute (0x8002).
- *
- * The value is a list of algorithm entries. Each entry is individually padded
- * to a 4-byte boundary within the value buffer:
- *
- *   0                   1                   2                   3
- *   0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
- *   +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
- *   |         Algorithm 1           | Algorithm 1 Parameters Length |
- *   +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
- *   |                Algorithm 1 Parameters (variable)              |
- *   +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
- *   |         Algorithm 2           | Algorithm 2 Parameters Length |
- *   +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
- *   |                Algorithm 2 Parameters (variable)              |
- *   +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
- */
 export default class StunPasswordAlgorithmsAttribute extends StunAttribute {
   #algorithms;
 
@@ -32,7 +14,6 @@ export default class StunPasswordAlgorithmsAttribute extends StunAttribute {
   }
 
   /**
-   * Create instance from a raw value buffer (used during decode).
    * @param {number} type
    * @param {Buffer} value
    * @param {object} owner
@@ -48,7 +29,6 @@ export default class StunPasswordAlgorithmsAttribute extends StunAttribute {
       const params = value.subarray(offset + 4, offset + 4 + paramsLength);
       algorithms.push({ algorithm, params });
 
-      // Each entry is padded to a 4-byte boundary.
       const entrySize = 4 + paramsLength;
       const paddedSize = entrySize + ((4 - (entrySize % 4)) % 4);
       offset += paddedSize;
@@ -60,7 +40,6 @@ export default class StunPasswordAlgorithmsAttribute extends StunAttribute {
   }
 
   /**
-   * Get attribute value.
    * @returns {Array<{algorithm: number, params: Buffer}>}
    */
   get value() {
@@ -68,7 +47,6 @@ export default class StunPasswordAlgorithmsAttribute extends StunAttribute {
   }
 
   /**
-   * Get type of attribute value.
    * @returns {number}
    */
   get valueType() {
@@ -76,7 +54,6 @@ export default class StunPasswordAlgorithmsAttribute extends StunAttribute {
   }
 
   /**
-   * Set attribute value.
    * @param {Array<{algorithm: number, params?: Buffer}>} algorithms
    * @returns {boolean}
    */
@@ -87,7 +64,6 @@ export default class StunPasswordAlgorithmsAttribute extends StunAttribute {
   }
 
   /**
-   * Encode to buffer (raw value with per-entry padding, without outer STUN attribute header).
    * @returns {Buffer}
    */
   toBuffer() {

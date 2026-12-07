@@ -1,15 +1,5 @@
 name: Release
 
-# Conventional commits on master drive everything:
-#   1. release-please keeps a "release PR" open that bumps package.json and
-#      prepends the generated entry to CHANGELOG.md.
-#   2. Merging that PR tags the release and creates the GitHub release.
-#   3. The publish job then publishes to npm through trusted publishing (OIDC).
-#
-# One-time setup:
-#   - repo Settings > Actions > General: allow Actions to create pull requests
-#   - npmjs.com > package settings > Trusted Publisher: GitHub Actions,
-#     repository rumaf/stun, workflow filename release.yml
 on:
   push:
     branches: [master]
@@ -36,8 +26,6 @@ jobs:
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
-          # PRs opened with the default token do not trigger CI. To run CI on the
-          # release PR, add a fine-grained PAT as the RELEASE_PLEASE_TOKEN secret.
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
 
   publish:
@@ -46,7 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write # OIDC for npm trusted publishing and provenance
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -54,7 +42,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24 # ships npm >= 11.5.1, required for trusted publishing
+          node-version: 24
           registry-url: https://registry.npmjs.org
           cache: npm
       - run: npm ci

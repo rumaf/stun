@@ -1,5 +1,5 @@
 // This file contains various constants of the STUN protocol, as specified
-// in RFC 8489 (which obsoletes RFC 5389), and its descendants.
+// in RFC 5389, and its descendants.
 
 import { createMessageType } from "./util.js";
 
@@ -59,7 +59,7 @@ const errorCode = {
   // RFC 5245-defined errors.
   ROLE_CONFLICT: 487,
 
-  // RFC 8656-defined errors.
+  // RFC 5766-defined errors.
   FORBIDDEN: 403,
   ALLOCATION_MISMATCH: 437,
   ADDRESS_FAMILY_NOT_SUPPORTED: 440,
@@ -85,7 +85,7 @@ const errorReason = {
   // RFC 5245-defined errors.
   ROLE_CONFLICT: "Role Conflict",
 
-  // RFC 8656-defined errors.
+  // RFC 5766-defined errors.
   FORBIDDEN: "Forbidden",
   ALLOCATION_MISMATCH: "Allocation Mismatch",
   ADDRESS_FAMILY_NOT_SUPPORTED: "Address Family not Supported",
@@ -117,7 +117,6 @@ const attributeType = {
   ALTERNATE_SERVER: 0x8023,
   FINGERPRINT: 0x8028,
 
-  // RFC 7982
   TRANSACTION_TRANSMIT_COUNTER: 0x8025,
 
   // Google
@@ -148,20 +147,16 @@ const attributeType = {
   DONT_FRAGMENT: 0x001a,
   RESERVATION_TOKEN: 0x0022,
 
-  // RFC 8656 TURN attributes.
   REQUESTED_ADDRESS_FAMILY: 0x0017,
   ADDITIONAL_ADDRESS_FAMILY: 0x8000,
   ADDRESS_ERROR_CODE: 0x8001,
   ICMP: 0x8004,
 
-  // RFC 7635 STUN/TURN authorization with OAuth.
   ACCESS_TOKEN: 0x001b,
   THIRD_PARTY_AUTHORIZATION: 0x802e,
 
-  // RFC 8016 TURN mobility.
   MOBILITY_TICKET: 0x8030,
 
-  // RFC 6062 TURN over TCP.
   CONNECTION_ID: 0x002a,
 
   // RFC5780-defined attributes.
@@ -172,7 +167,6 @@ const attributeType = {
   RESPONSE_ORIGIN: 0x802b,
   OTHER_ADDRESS: 0x802c,
 
-  // RFC 8489 attributes (STUN 2020).
   MESSAGE_INTEGRITY_SHA256: 0x001c,
   PASSWORD_ALGORITHM: 0x001d,
   USERHASH: 0x001e,
@@ -197,7 +191,6 @@ const attributeValueType = {
   PASSWORD_ALGORITHMS: 9,
 };
 
-// RFC 8489 password algorithms.
 const passwordAlgorithm = {
   MD5: 0x0001,
   SHA_256: 0x0002,
@@ -223,7 +216,6 @@ const kStunMagicCookieBuffer = Buffer.from("2112A442", "hex");
 // STUN Message Integrity HMAC length.
 const kStunMessageIntegritySize = 20;
 
-// RFC 8489 MESSAGE-INTEGRITY-SHA256 is 32 bytes of HMAC-SHA256.
 const kStunMessageIntegritySha256Size = 32;
 
 // The mask used to determine whether a STUN message is a request/response etc.

@@ -15,10 +15,14 @@ export default class StunUInt16ListAttribute extends StunAttribute {
    * @param {number} type Attribute type.
    * @param {number[]} values
    */
-  constructor(type, values) {
+  constructor(type, values = []) {
     super(type);
 
-    this.#attributeTypes = new Set(values);
+    this.#attributeTypes = new Set();
+
+    for (const value of values) {
+      this.addType(value);
+    }
   }
 
   /**
@@ -66,7 +70,7 @@ export default class StunUInt16ListAttribute extends StunAttribute {
    * @returns {boolean}
    */
   addType(type) {
-    if (!Number.isSafeInteger(type)) {
+    if (!Number.isSafeInteger(type) || type < 0 || type > 0xffff) {
       return false;
     }
 

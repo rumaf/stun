@@ -1,6 +1,5 @@
 name: Online
 
-# Real public STUN/STUNS servers. Kept out of CI so outages there never block a PR.
 on:
   schedule:
     - cron: "17 4 * * 1"

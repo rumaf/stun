@@ -5,8 +5,6 @@ import StunPasswordAlgorithmAttribute from "../../src/attributes/stun-password-a
 import StunPasswordAlgorithmsAttribute from "../../src/attributes/stun-password-algorithms-attribute.js";
 import { attributeType, attributeValueType, passwordAlgorithm } from "../../src/lib/constants.js";
 
-// --- StunPasswordAlgorithmAttribute (PASSWORD_ALGORITHM, 0x001D) ---
-
 test("PASSWORD_ALGORITHM: encode MD5 (no params)", () => {
   const attr = new StunPasswordAlgorithmAttribute(
     attributeType.PASSWORD_ALGORITHM,
@@ -16,7 +14,7 @@ test("PASSWORD_ALGORITHM: encode MD5 (no params)", () => {
   const buf = attr.toBuffer();
   assert.equal(buf.length, 4);
   assert.equal(buf.readUInt16BE(0), passwordAlgorithm.MD5);
-  assert.equal(buf.readUInt16BE(2), 0); // params_length = 0
+  assert.equal(buf.readUInt16BE(2), 0);
 });
 
 test("PASSWORD_ALGORITHM: encode SHA-256 (no params)", () => {
@@ -40,7 +38,7 @@ test("PASSWORD_ALGORITHM: encode with params", () => {
   );
 
   const buf = attr.toBuffer();
-  assert.equal(buf.length, 7); // 4-byte header + 3-byte params
+  assert.equal(buf.length, 7);
   assert.equal(buf.readUInt16BE(0), passwordAlgorithm.SHA_256);
   assert.equal(buf.readUInt16BE(2), 3);
   assert.deepEqual(buf.subarray(4), params);
@@ -91,8 +89,6 @@ test("PASSWORD_ALGORITHM: setValue", () => {
   assert.deepEqual(attr.value.params, params);
 });
 
-// --- StunPasswordAlgorithmsAttribute (PASSWORD_ALGORITHMS, 0x8002) ---
-
 test("PASSWORD_ALGORITHMS: encode empty list", () => {
   const attr = new StunPasswordAlgorithmsAttribute(attributeType.PASSWORD_ALGORITHMS, []);
   assert.equal(attr.toBuffer().length, 0);
@@ -105,8 +101,6 @@ test("PASSWORD_ALGORITHMS: encode MD5 + SHA-256 (no params)", () => {
   ]);
 
   const buf = attr.toBuffer();
-  // MD5: [0x00,0x01,0x00,0x00] = 4 bytes (no padding needed)
-  // SHA-256: [0x00,0x02,0x00,0x00] = 4 bytes
   assert.equal(buf.length, 8);
   assert.equal(buf.readUInt16BE(0), passwordAlgorithm.MD5);
   assert.equal(buf.readUInt16BE(2), 0);
@@ -115,18 +109,17 @@ test("PASSWORD_ALGORITHMS: encode MD5 + SHA-256 (no params)", () => {
 });
 
 test("PASSWORD_ALGORITHMS: per-entry padding", () => {
-  // params of length 3 → entry is 7 bytes → padded to 8
   const params = Buffer.from([0x01, 0x02, 0x03]);
   const attr = new StunPasswordAlgorithmsAttribute(attributeType.PASSWORD_ALGORITHMS, [
     { algorithm: passwordAlgorithm.SHA_256, params },
   ]);
 
   const buf = attr.toBuffer();
-  assert.equal(buf.length, 8); // 7 bytes padded to 8
+  assert.equal(buf.length, 8);
   assert.equal(buf.readUInt16BE(0), passwordAlgorithm.SHA_256);
-  assert.equal(buf.readUInt16BE(2), 3); // params_length
+  assert.equal(buf.readUInt16BE(2), 3);
   assert.deepEqual(buf.subarray(4, 7), params);
-  assert.equal(buf[7], 0); // padding byte
+  assert.equal(buf[7], 0);
 });
 
 test("PASSWORD_ALGORITHMS: decode round-trip", () => {

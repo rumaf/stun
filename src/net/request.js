@@ -25,7 +25,6 @@ export { request };
  * @property {string | Buffer} [ca] - `stuns:` only. Extra CA certificate(s) to trust.
  */
 
-// RFC 8489 section 6.2.1: Rc = 7 transmissions (6 retries), Rm = 16.
 const kRm = 16;
 
 const defaultRetryOptions = {
@@ -35,7 +34,6 @@ const defaultRetryOptions = {
 };
 
 /**
- * Send a STUN binding request and resolve with the response.
  * @param {string} url
  * @param {RequestOptions} [options]
  * @returns {Promise<StunResponse>}
@@ -52,9 +50,7 @@ async function request(url, options = {}) {
       ? options.message
       : createMessage(messageType.BINDING_REQUEST);
 
-  // stuns: uses TLS-over-TCP (RFC 7064). Default port 5349.
   if (protocol === "stuns:") {
-    // RFC 8489 section 8: certificate checks need a name, reject IP literals.
     if (net.isIP(hostname.replace(/^\[|\]$/g, ""))) {
       throw new Error("stuns: requires a host name, not an IP address");
     }
@@ -90,7 +86,6 @@ async function request(url, options = {}) {
 }
 
 /**
- * Send message with exponential backoff, resolving on first valid response.
  * @param {StunServer} server
  * @param {StunRequest} message
  * @param {number} port
@@ -138,7 +133,6 @@ function sendWithRetry(server, message, port, hostname, options) {
 }
 
 /**
- * Exponential backoff retry.
  * @param {Function} fn - Function to call on each attempt.
  * @param {Object} options
  * @param {number} options.timeout - Initial RTO in ms.
@@ -169,7 +163,6 @@ function retry(fn, options, callback) {
       return;
     }
 
-    // After the last transmission wait Rm * RTO (RFC 8489 section 6.2.1).
     const rto =
       count > options.retries ? options.timeout * kRm : options.timeout * 2 ** (count - 1);
     const timeout = Math.min(rto, options.maxTimeout);

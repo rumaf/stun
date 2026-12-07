@@ -59,8 +59,6 @@ function isNumber(m) {
 }
 
 /**
- * Convert a 4 or 16 byte buffer to its text form.
- * IPv6 output is compressed per RFC 5952 (longest zero run, first on tie).
  * @param {Buffer} buf
  * @returns {string}
  */
@@ -103,9 +101,6 @@ function ntop(buf) {
 }
 
 /**
- * Bytes covered by a MESSAGE-INTEGRITY or MESSAGE-INTEGRITY-SHA256 HMAC
- * (RFC 8489 sections 14.5 and 14.6): the message up to the attribute, with the
- * header length set as if that attribute were the last one.
  * @param {Buffer} buf Encoded STUN message.
  * @param {number} type Attribute type of the integrity attribute.
  * @returns {Buffer|undefined} Undefined when the attribute is not present.

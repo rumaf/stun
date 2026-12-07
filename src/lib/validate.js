@@ -42,7 +42,6 @@ function validateMessageIntegrity(message, password) {
 }
 
 /**
- * Validates that a raw STUN message has a correct MESSAGE-INTEGRITY-SHA256 value (RFC 8489).
  * @param {StunMessage} message
  * @param {string|Buffer} key HMAC key.
  * @returns {boolean}

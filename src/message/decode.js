@@ -4,7 +4,6 @@ import { StunMessagePacket } from "../lib/protocol.js";
 import * as attributes from "../lib/attributes.js";
 import { kStunMagicCookie } from "../lib/constants.js";
 
-// 20 byte header; 65535 is the biggest datagram we accept.
 const STUN_MIN_LENGTH = 20;
 const STUN_MAX_LENGTH = 0xffff;
 

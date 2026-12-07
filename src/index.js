@@ -57,7 +57,6 @@ export {
 
 export default api;
 
-// Build the public constants object from the internal constant groups.
 const prefix = (obj, pre) =>
   Object.fromEntries(Object.entries(obj).map(([k, v]) => [`${pre}${k}`, v]));
 

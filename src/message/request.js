@@ -233,9 +233,6 @@ class StunRequest extends StunMessage {
   }
 
   /**
-   * Adds a MESSAGE-INTEGRITY-SHA256 attribute (RFC 8489).
-   * Add it after MESSAGE-INTEGRITY when sending both (RFC 8489 section 9.1.2)
-   * and before FINGERPRINT.
    * @param {string|Buffer} key HMAC key.
    * @returns {boolean} The result of an operation.
    */
@@ -267,9 +264,6 @@ class StunRequest extends StunMessage {
   }
 
   /**
-   * Adds a USERHASH attribute (RFC 8489).
-   * Sends SHA-256(username ":" realm) instead of the plaintext username.
-   * REALM must be present; USERNAME must be omitted.
    * @param {string} username
    * @param {string} realm
    * @returns {StunAttribute|undefined}
@@ -283,8 +277,6 @@ class StunRequest extends StunMessage {
   }
 
   /**
-   * Adds a PASSWORD-ALGORITHM attribute (RFC 8489).
-   * Tells the server which algorithm the client chose for this exchange.
    * @param {number} algorithm Algorithm identifier (see constants.passwordAlgorithm).
    * @param {Buffer} [params] Algorithm parameters (empty for MD5 and SHA-256).
    * @returns {StunAttribute|undefined}
@@ -294,8 +286,6 @@ class StunRequest extends StunMessage {
   }
 
   /**
-   * Adds a PASSWORD-ALGORITHMS attribute (RFC 8489).
-   * Used by servers to advertise supported algorithms in 401 responses.
    * @param {Array<{algorithm: number, params?: Buffer}>} algorithms
    * @returns {StunAttribute|undefined}
    */
@@ -304,8 +294,6 @@ class StunRequest extends StunMessage {
   }
 
   /**
-   * Adds an ALTERNATE-DOMAIN attribute (RFC 8489).
-   * Companion to ALTERNATE-SERVER; carries the FQDN of the alternate server.
    * @param {string} domain FQDN.
    * @returns {StunAttribute|undefined}
    */

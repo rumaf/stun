@@ -124,7 +124,6 @@ function xorIPv6(address, transactionId) {
 }
 
 /**
- * XOR two buffers; result length is the shorter input (same as buffer-xor).
  * @param {Buffer} a
  * @param {Buffer} b
  * @returns {Buffer}
