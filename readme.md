@@ -11,7 +11,7 @@ Session Traversal Utilities for NAT (STUN) server. Implements [RFC8489](https://
 
 ### Support
 
-[![Buy Me A Coffee](https://www.buymeacoffee.com/assets/img/custom_images/purple_img.png)](https://www.buymeacoffee.com/reklatsmasters)
+<a href="https://www.buymeacoffee.com/reklatsmasters"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" width="217" height="60"></a>
 
 ## Install
 
