@@ -124,7 +124,7 @@ function xorIPv6(address, transactionId) {
 }
 
 /**
- * XOR `a` with `b`, cycling over `b` is not needed: result has length of `a`.
+ * XOR two buffers; result length is the shorter input (same as buffer-xor).
  * @param {Buffer} a
  * @param {Buffer} b
  * @returns {Buffer}
