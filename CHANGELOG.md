@@ -20,7 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - RFC 8656 / 7635 / 8016 / 6062 / 7982 / 5780 attribute and error-code constants from the IANA STUN registry (`REQUESTED_ADDRESS_FAMILY`, `ACCESS_TOKEN`, `MOBILITY_TICKET`, `CONNECTION_ID`, `CACHE_TIMEOUT`, `TRANSACTION_TRANSMIT_COUNTER`, error codes 440 and 443, ...).
 - RFC 7064 `stuns:` URIs: `request("stuns://host")` uses TLS over TCP, default port 5349. Options `rejectUnauthorized` and `ca`.
 - Tests for the CLI server, TLS requests and every RFC 8489 attribute.
-- `release.yml` workflow publishing to npm with provenance.
+- `release.yml` workflow: a `v*` tag publishes to npm via trusted publishing (OIDC, with provenance) and creates a GitHub release from this changelog.
+- TypeScript declarations, generated from the JSDoc (`types/`, `npm run test:types` checks them with a consumer file).
 - Opt-in online tests (`npm run test:online`) against public STUN and STUNS servers, run weekly by `online.yml`.
 
 ### Changed
@@ -38,6 +39,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tests run on `node:test` and no longer need internet access.
 - Linting and formatting use oxlint and oxfmt.
 - CI: current action versions, `npm ci`, npm cache, Ubuntu/Windows/macOS on all LTS versions, native lcov coverage, least-privilege permissions.
+- **Breaking:** `package.json` has an `exports` map, so deep imports such as `stun/src/lib/constants` no longer work. Use the public API.
+- Dependencies and dev dependencies are pinned to exact versions (`save-exact`), and every GitHub Action is pinned to a commit SHA. Dependabot updates npm packages and actions weekly.
+- oxlint runs the `correctness`, `suspicious` and `perf` categories with the node, promise, import, unicorn and oxc plugins.
+- CI tests the `engines` floor (Node 22.2.0) and all maintained LTS lines, checks the types and the published file list, and verifies npm signatures. The third-party `node-lts-versions` action is gone.
 - Built-in modules are required with the `node:` prefix.
 - Only `src/` and `CHANGELOG.md` are published to npm.
 

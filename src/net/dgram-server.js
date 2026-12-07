@@ -29,7 +29,7 @@ module.exports = class StunServer extends Emitter {
 
   /**
    * @class StunServer
-   * @param {dgram.Socket} socket
+   * @param {import("node:dgram").Socket} socket
    */
   constructor(socket) {
     super();
@@ -131,7 +131,7 @@ module.exports = class StunServer extends Emitter {
    * @param {number} port Remote port.
    * @param {string} address Remote address.
    * @param {Function} [callback]
-   * @returns {bool}
+   * @returns {boolean}
    */
   send(request, port, address, callback) {
     if (this.#closed) {

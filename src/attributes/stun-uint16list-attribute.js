@@ -64,7 +64,7 @@ module.exports = class StunUInt16ListAttribute extends StunAttribute {
   /**
    * @private
    * @param {number} type
-   * @returns {bool}
+   * @returns {boolean}
    */
   addType(type) {
     if (!Number.isSafeInteger(type)) {
@@ -77,8 +77,8 @@ module.exports = class StunUInt16ListAttribute extends StunAttribute {
 
   /**
    * @private
-   * @param {EncodeStream} encodeStream
-   * @returns {bool}
+   * @param {object} encodeStream
+   * @returns {boolean}
    */
   write(encodeStream) {
     const schema = array(uint16be, this.length);

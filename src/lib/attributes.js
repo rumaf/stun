@@ -1,5 +1,8 @@
 "use strict";
 
+/** @typedef {import("../message/message")} StunMessage */
+/** @typedef {import("../attributes/stun-attribute")} StunAttribute */
+
 // This file implements utility functions for working with atributes.
 
 const StunAddressAttribute = require("../attributes/stun-address-attribute");

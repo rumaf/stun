@@ -99,8 +99,8 @@ module.exports = class StunErrorCodeAttribute extends StunAttribute {
 
   /**
    * @private
-   * @param {EncodeStream} encodeStream
-   * @returns {bool}
+   * @param {object} encodeStream
+   * @returns {boolean}
    */
   write(encodeStream) {
     const schema = {

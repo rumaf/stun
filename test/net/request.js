@@ -40,12 +40,12 @@ test("url normalization should work", async () => {
 });
 
 test("should use provided STUN server", async () => {
-  const socket = {
+  const fakeSocket = {
     on: mock.fn(),
     once: mock.fn(),
     removeListener: mock.fn(),
   };
-  const server = new StunServer(socket);
+  const server = new StunServer(fakeSocket);
   server.send = mock.fn();
 
   await assert.rejects(request(url, { server, retries: 0, timeout: 20 }), /timeout/);
@@ -54,11 +54,11 @@ test("should use provided STUN server", async () => {
 
 test("should use provided message", async () => {
   const server = createServer({ type: "udp4" });
-  const request_ = createMessage(messageType.BINDING_REQUEST);
+  const message = createMessage(messageType.BINDING_REQUEST);
 
   try {
-    const res = await request(url, { server, retries: 0, message: request_ });
-    assert.deepEqual(res.transactionId, request_.transactionId);
+    const res = await request(url, { server, retries: 0, message: message });
+    assert.deepEqual(res.transactionId, message.transactionId);
   } finally {
     server.close();
   }
@@ -67,8 +67,8 @@ test("should use provided message", async () => {
 test("retransmission schedule follows RFC 8489 section 6.2.1", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
 
-  const socket = { on: mock.fn(), once: mock.fn(), removeListener: mock.fn() };
-  const server = new StunServer(socket);
+  const fakeSocket = { on: mock.fn(), once: mock.fn(), removeListener: mock.fn() };
+  const server = new StunServer(fakeSocket);
   server.send = mock.fn();
 
   let outcome = "pending";

@@ -1,5 +1,7 @@
 "use strict";
 
+/** @typedef {import("../attributes/stun-attribute")} StunAttribute */
+
 const constants = require("../lib/constants");
 
 const { kStunTransactionIdLength } = constants;

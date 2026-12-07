@@ -43,7 +43,7 @@ module.exports = class StunAttribute {
 
   /**
    * Set attribute value.
-   * @returns {bool}
+   * @returns {boolean}
    */
   setValue() {
     return false;
@@ -51,7 +51,7 @@ module.exports = class StunAttribute {
 
   /**
    * @private
-   * @returns {bool}
+   * @returns {boolean}
    */
   setOwner() /* virtual */ {
     return false;

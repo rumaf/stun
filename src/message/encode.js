@@ -1,5 +1,7 @@
 "use strict";
 
+/** @typedef {import("./message")} StunMessage */
+
 const binary = require("binary-data");
 const { StunMessagePacket, StunAttributePacket } = require("../lib/protocol");
 

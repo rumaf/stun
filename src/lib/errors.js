@@ -1,5 +1,7 @@
 "use strict";
 
+/** @typedef {import("../message/message")} StunMessage */
+
 const { attributeType } = require("./constants");
 
 /**

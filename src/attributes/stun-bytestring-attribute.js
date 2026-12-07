@@ -55,7 +55,7 @@ module.exports = class StunByteStringAttribute extends StunAttribute {
    * Set attribute value.
    * @param {string|Buffer} value
    * @param {string} encoding
-   * @returns {bool}
+   * @returns {boolean}
    */
   setValue(value, encoding = "utf8") {
     if (Buffer.isBuffer(value)) {
@@ -73,8 +73,8 @@ module.exports = class StunByteStringAttribute extends StunAttribute {
 
   /**
    * @private
-   * @param {EncodeStream} encodeStream
-   * @returns {bool}
+   * @param {object} encodeStream
+   * @returns {boolean}
    */
   write(encodeStream) {
     if (!this.value) {

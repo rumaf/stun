@@ -1,5 +1,7 @@
 "use strict";
 
+/** @typedef {import("./stun-address-attribute")} StunAddressAttribute */
+
 const {
   encode,
   types: { uint16be },
@@ -55,7 +57,7 @@ module.exports = class StunUInt16Attribute extends StunAttribute {
   /**
    * Set attribute value.
    * @param {number} value
-   * @returns {bool}
+   * @returns {boolean}
    */
   setValue(value) {
     if (Number.isSafeInteger(value) && value >= 0 && value <= MAX_UINT16) {
@@ -68,8 +70,8 @@ module.exports = class StunUInt16Attribute extends StunAttribute {
 
   /**
    * @private
-   * @param {EncodeStream} encodeStream
-   * @returns {bool}
+   * @param {object} encodeStream
+   * @returns {boolean}
    */
   write(encodeStream) {
     encode(this.value, encodeStream, uint16be);

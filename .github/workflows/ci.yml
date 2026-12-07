@@ -13,20 +13,13 @@ permissions:
   contents: read
 
 jobs:
-  get-lts:
-    runs-on: ubuntu-latest
-    steps:
-      - id: get
-        uses: msimerson/node-lts-versions@v2
-    outputs:
-      active: ${{ steps.get.outputs.active }}
-      lts: ${{ steps.get.outputs.lts }}
-
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: lts/*
           cache: npm
@@ -34,34 +27,84 @@ jobs:
       - run: npm run check
 
   test:
-    needs: [get-lts]
+    name: Node ${{ matrix.node-version }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-        node-version: ${{ fromJson(needs.get-lts.outputs.lts) }}
-    runs-on: ${{ matrix.os }}
-    name: Node ${{ matrix.node-version }} on ${{ matrix.os }}
+        os: [ubuntu-latest]
+        # 22.2.0 is the `engines` floor, lts/* ... lts/-2 are the maintained LTS lines.
+        node-version: [22.2.0, lts/-2, lts/-1, lts/*]
+        include:
+          - { os: windows-latest, node-version: 22.2.0 }
+          - { os: windows-latest, node-version: lts/* }
+          - { os: macos-latest, node-version: 22.2.0 }
+          - { os: macos-latest, node-version: lts/* }
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node-version }}
           cache: npm
       - run: npm ci
       - run: npm test
 
+  types:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run test:types
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm audit signatures
+      - run: npm run build:types
+      - name: Check the published file list
+        run: |
+          npm pack --dry-run --json --ignore-scripts > pack.json
+          node -e '
+            // npm >= 11 prints an object keyed by package name, older npm an array
+            const pack = require("./pack.json");
+            const entry = Array.isArray(pack) ? pack[0] : Object.values(pack)[0];
+            const files = entry.files.map((f) => f.path);
+            const bad = files.filter((f) => !/^(src\/|types\/|package\.json|readme\.md|LICENSE|CHANGELOG\.md)/.test(f));
+            if (bad.length || !files.includes("types/index.d.ts")) {
+              console.error("unexpected package contents:", bad, files.includes("types/index.d.ts"));
+              process.exit(1);
+            }
+          '
+
   coverage:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: lts/*
           cache: npm
       - run: npm ci
       - run: npm run cover:lcov
-      - uses: codecov/codecov-action@v7
+      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           files: lcov.info
           token: ${{ secrets.CODECOV_TOKEN }}

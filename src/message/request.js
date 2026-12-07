@@ -1,5 +1,7 @@
 "use strict";
 
+/** @typedef {import("../attributes/stun-attribute")} StunAttribute */
+
 const crypto = require("node:crypto");
 const { crc32 } = require("node:zlib");
 const {
@@ -67,14 +69,14 @@ class StunRequest extends StunMessage {
     attribute.setOwner(this);
 
     /** @type {StunAttribute[]} */
-    const attribute_ = this._attributes;
+    const list = this._attributes;
 
     // It should be one unique attribute type per message.
     if (this.hasAttribute(type)) {
       return undefined;
     }
 
-    attribute_.push(attribute);
+    list.push(attribute);
     return attribute;
   }
 
@@ -208,13 +210,13 @@ class StunRequest extends StunMessage {
 
   /**
    * Add UNKNOWN-ATTRIBUTES attribute.
-   * @param {number[]} attributes_ List of an unknown attributes.
+   * @param {number[]} attributeList List of an unknown attributes.
    * @returns {boolean}
    */
-  addUnknownAttributes(attributes_) {
+  addUnknownAttributes(attributeList) {
     assertErrorType(this.type);
 
-    return this.addAttribute(attributeType.UNKNOWN_ATTRIBUTES, attributes_);
+    return this.addAttribute(attributeType.UNKNOWN_ATTRIBUTES, attributeList);
   }
 
   /**
@@ -393,7 +395,7 @@ class StunRequest extends StunMessage {
     /** @type {StunAttribute[]} */
     const attrmap = this._attributes;
 
-    const attributes_ = attrmap.map((attribute) => ({
+    const attributeList = attrmap.map((attribute) => ({
       type: attribute.type,
       value: attribute.toBuffer(),
     }));
@@ -401,11 +403,11 @@ class StunRequest extends StunMessage {
     const packet = {
       header: {
         type: this.type,
-        length: encodingLength(attributes_, array(StunAttributePacket, attributes_.length)),
+        length: encodingLength(attributeList, array(StunAttributePacket, attributeList.length)),
         cookie: this._cookie,
         transaction: this.transactionId,
       },
-      attributes: attributes_,
+      attributes: attributeList,
     };
 
     encode(packet, encodeStream, StunMessagePacket);

@@ -1,5 +1,7 @@
 "use strict";
 
+/** @typedef {import("../message/message")} StunMessage */
+
 const net = require("node:net");
 const { pton4, pton6 } = require("ip2buf");
 const { ntop } = require("../lib/util");

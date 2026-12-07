@@ -31,7 +31,7 @@ function createServer(options = {}) {
  * Creates dgram STUN server.
  * @param {Object} [options]
  * @param {Object} options.type - The type of UDP socket.
- * @param {dgram.Socket} [options.socket] - Optional udp socket.
+ * @param {import("node:dgram").Socket} [options.socket] - Optional udp socket.
  * @returns {StunServer}
  */
 function createDgramServer(options = {}) {

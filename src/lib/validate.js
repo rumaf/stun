@@ -1,5 +1,7 @@
 "use strict";
 
+/** @typedef {import("../message/message")} StunMessage */
+
 const crypto = require("node:crypto");
 const { crc32 } = require("node:zlib");
 const constants = require("./constants");
@@ -20,7 +22,7 @@ const toUInt32 = (x) => x >>> 0;
 /**
  * Verifies that a given buffer is STUN by checking for a correct FINGERPRINT.
  * @param {StunMessage} message
- * @returns {bool}
+ * @returns {boolean}
  */
 function validateFingerprint(message) {
   const fingerprintAttribute = message.getAttribute(FINGERPRINT);
@@ -39,7 +41,7 @@ function validateFingerprint(message) {
  * Validates that a raw STUN message has a correct MESSAGE-INTEGRITY value.
  * @param {StunMessage} message
  * @param {string} password
- * @returns {bool}
+ * @returns {boolean}
  */
 function validateMessageIntegrity(message, password) {
   return validateHmac(message, MESSAGE_INTEGRITY, "sha1", password);

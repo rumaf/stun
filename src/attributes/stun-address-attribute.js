@@ -99,7 +99,7 @@ module.exports = class StunAddressAttribute extends StunAttribute {
   /**
    * Set port.
    * @param {number} port
-   * @returns {bool}
+   * @returns {boolean}
    */
   setPort(port) {
     if (isPort(port)) {
@@ -113,7 +113,7 @@ module.exports = class StunAddressAttribute extends StunAttribute {
   /**
    * Set ip address.
    * @param {string} address
-   * @returns {bool}
+   * @returns {boolean}
    */
   setAddress(address) {
     if (net.isIP(address)) {
@@ -136,8 +136,8 @@ module.exports = class StunAddressAttribute extends StunAttribute {
 
   /**
    * @private
-   * @param {EncodeStream} encodeStream
-   * @returns {bool}
+   * @param {object} encodeStream
+   * @returns {boolean}
    */
   write(encodeStream) {
     const packet = this.writeValue();
@@ -158,7 +158,7 @@ module.exports = class StunAddressAttribute extends StunAttribute {
 /**
  * Check if argument is valid port.
  * @param {any} port
- * @returns {bool}
+ * @returns {boolean}
  */
 function isPort(port) {
   return Number.isInteger(port) && port > 0 && port < 2 << 15;

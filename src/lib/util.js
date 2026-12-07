@@ -58,7 +58,7 @@ function createMessageType(method, clas) {
 /**
  * Check if value is number.
  * @param {any} m
- * @returns {bool}
+ * @returns {boolean}
  */
 function isNumber(m) {
   return Number.isSafeInteger(m);

@@ -1,5 +1,7 @@
 "use strict";
 
+/** @typedef {import("../message/response")} StunResponse */
+
 const net = require("node:net");
 const debug = require("node:util").debuglog("stun");
 const StunServer = require("../net/dgram-server");
@@ -14,11 +16,13 @@ module.exports = { request };
 /**
  * @typedef {Object} RequestOptions
  * @property {StunServer} [server] - Existing StunServer to reuse.
- * @property {dgram.Socket} [socket] - Existing UDP socket to bind.
+ * @property {import("node:dgram").Socket} [socket] - Existing UDP socket to bind.
  * @property {StunRequest} [message] - Custom STUN message to send.
  * @property {number} [timeout] - Initial RTO in ms (default 500).
  * @property {number} [maxTimeout] - Maximum RTO in ms (default Infinity).
  * @property {number} [retries] - Maximum retry count (default 6).
+ * @property {boolean} [rejectUnauthorized] - `stuns:` only. Reject untrusted certificates (default true).
+ * @property {string | Buffer} [ca] - `stuns:` only. Extra CA certificate(s) to trust.
  */
 
 // RFC 8489 section 6.2.1: Rc = 7 transmissions (6 retries), Rm = 16.

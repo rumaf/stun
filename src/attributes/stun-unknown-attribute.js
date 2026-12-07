@@ -27,7 +27,7 @@ module.exports = class StunUnknownAttribute extends StunByteStringAttribute {
 
   /**
    * @private
-   * @returns {bool}
+   * @returns {boolean}
    */
   write() {
     return false;

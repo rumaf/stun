@@ -16,6 +16,7 @@ const { createMessage, createTransaction } = require("./lib/create-message");
 const encode = require("./message/encode");
 const decode = require("./message/decode");
 
+/** @type {Record<string, number | string>} */
 const constants = {};
 
 module.exports = {

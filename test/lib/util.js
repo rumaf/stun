@@ -24,9 +24,9 @@ test("createMessageType", () => {
   assert.equal(createMessageType(0x02ff, classType.ERROR), 0b101111111111);
 });
 
-test("ntop", () => {
-  const v6 = (a) => Buffer.from(a.map((n) => [n >> 8, n & 0xff]).flat());
+const v6 = (a) => Buffer.from(a.flatMap((n) => [n >> 8, n & 0xff]));
 
+test("ntop", () => {
   assert.equal(ntop(Buffer.from([127, 0, 0, 1])), "127.0.0.1");
   assert.equal(ntop(v6([0x2001, 0xdb8, 0, 0, 0, 0, 0, 1])), "2001:db8::1");
   assert.equal(ntop(v6([0, 0, 0, 0, 0, 0, 0, 1])), "::1");
