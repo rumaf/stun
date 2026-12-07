@@ -3,7 +3,7 @@
 const { test, mock } = require("node:test");
 const assert = require("node:assert/strict");
 const { isDeepStrictEqual } = require("node:util");
-const Emitter = require("events");
+const Emitter = require("node:events");
 const Server = require("../../src/net/dgram-server");
 const { StunMessageError, StunResponseError } = require("../../src/lib/errors");
 const { messageType } = require("../../src/lib/constants");

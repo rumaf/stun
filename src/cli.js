@@ -2,8 +2,8 @@
 
 "use strict";
 
-const dgram = require("dgram");
-const { parseArgs } = require("util");
+const dgram = require("node:dgram");
+const { parseArgs } = require("node:util");
 const stun = require(".");
 const { version } = require("../package");
 

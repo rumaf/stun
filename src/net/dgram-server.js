@@ -1,6 +1,6 @@
 "use strict";
 
-const Emitter = require("events");
+const Emitter = require("node:events");
 const StunRequest = require("../message/request");
 const decode = require("../message/decode");
 const constants = require("../lib/constants");

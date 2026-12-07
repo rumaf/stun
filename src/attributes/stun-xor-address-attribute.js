@@ -1,6 +1,6 @@
 "use strict";
 
-const net = require("net");
+const net = require("node:net");
 const { pton4, pton6 } = require("ip2buf");
 const { ntop } = require("../lib/util");
 const constants = require("../lib/constants");

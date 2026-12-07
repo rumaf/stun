@@ -1,6 +1,6 @@
 "use strict";
 
-const dgram = require("dgram");
+const dgram = require("node:dgram");
 const StunServer = require("./dgram-server");
 
 module.exports = {

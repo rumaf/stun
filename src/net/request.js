@@ -1,6 +1,6 @@
 "use strict";
 
-const debug = require("util").debuglog("stun");
+const debug = require("node:util").debuglog("stun");
 const StunServer = require("../net/dgram-server");
 const StunRequest = require("../message/request");
 const { messageType, eventNames } = require("../lib/constants");

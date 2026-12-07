@@ -1,7 +1,7 @@
 "use strict";
 
-const net = require("net");
-const assert = require("assert");
+const net = require("node:net");
+const assert = require("node:assert");
 const {
   encode,
   decode,

@@ -1,7 +1,7 @@
 "use strict";
 
-const crypto = require("crypto");
-const { crc32 } = require("zlib");
+const crypto = require("node:crypto");
+const { crc32 } = require("node:zlib");
 const {
   createEncodeStream,
   encode,
