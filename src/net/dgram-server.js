@@ -64,11 +64,10 @@ module.exports = class StunServer extends Emitter {
 
     try {
       stunMessage = decode(message);
-    } catch (_) {
+    } catch {
       this.emit('error', new StunMessageError(message, rinfo));
       return;
     }
-
 
     switch (stunMessage.type & constants.kStunTypeMask) {
       case isStunRequest:

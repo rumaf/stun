@@ -28,7 +28,10 @@ test('do not throw exception on invalid message', () => {
 
   server.process(message, {});
 
-  assert.deepEqual(server.emit.mock.calls.at(-1).arguments, ['error', new StunMessageError(message, {})]);
+  assert.deepEqual(server.emit.mock.calls.at(-1).arguments, [
+    'error',
+    new StunMessageError(message, {}),
+  ]);
 });
 
 test('emit StunResponseError for an error messages', () => {

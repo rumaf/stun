@@ -161,6 +161,5 @@ module.exports = class StunAddressAttribute extends StunAttribute {
  * @returns {bool}
  */
 function isPort(port) {
-   
   return Number.isInteger(port) && port > 0 && port < 2 << 15;
 }

@@ -10,7 +10,6 @@ const StunServer = require('../../src/net/dgram-server');
 const { createServer } = require('../../src/net/create-server');
 
 test('should work', (t, done) => {
-
   request('stun://stun.l.google.com:19302', (error, res) => {
     assert.equal(error, null);
     assert.ok(res instanceof StunResponse);
@@ -25,7 +24,6 @@ test('should work as promise', async () => {
 });
 
 test('url normalization should work', (t, done) => {
-
   request('stun.l.google.com:19302', (error, res) => {
     assert.equal(error, null);
     assert.ok(res instanceof StunResponse);
@@ -35,7 +33,6 @@ test('url normalization should work', (t, done) => {
 });
 
 test('should use provided STUN server', (t, done) => {
-
   const socket = {
     on: mock.fn(),
     once: mock.fn(),
@@ -51,7 +48,6 @@ test('should use provided STUN server', (t, done) => {
 });
 
 test('should use provided message', (t, done) => {
-
   const server = createServer({ type: 'udp4' });
   const request_ = createMessage(messageType.BINDING_REQUEST);
 

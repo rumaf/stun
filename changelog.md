@@ -2,6 +2,15 @@
 
 All notable changes to the "stun" package will be documented in this file.
 
+## [Unreleased]
+
+- Breaking: require node.js >= 22.2
+- dep: remove ip, is-stun, buffer-xor, minimist, debug, universalify, turbo-crc32
+- Debug logging now uses `NODE_DEBUG=stun` (was `DEBUG=stun:request`)
+- CLI: unknown flags are still ignored; `--port`/`-p` and `--help`/`-h` unchanged
+- test: replace jest with node:test
+- lint/format: replace eslint, prettier with oxlint, oxfmt
+
 ## [3.0.00] - 2025-11-11
 
 - dep(eslint): update to 9.39.1

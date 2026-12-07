@@ -106,7 +106,7 @@ class StunRequest extends StunMessage {
         break;
     }
 
-    const next = new Array(attribute_.length - 1);
+    const next = Array.from({ length: attribute_.length - 1 });
     const attribute = attribute_[index];
 
     for (let j = 0, offset = 0; j < next.length; ++j) {
@@ -160,7 +160,7 @@ class StunRequest extends StunMessage {
     if (username.length > 513) {
       throw new Error(
         'Username should be less than 513 bytes, see' +
-        ' https://tools.ietf.org/html/rfc5389#section-15.3'
+          ' https://tools.ietf.org/html/rfc5389#section-15.3',
       );
     }
     return this.addAttribute(attributeType.USERNAME, username);
@@ -181,19 +181,18 @@ class StunRequest extends StunMessage {
     // value MUST be between 0 and 99.
     if (code < 300 || code > 699) {
       throw new Error(
-        'Error code should between 300 - 699, see https://tools.ietf.org/html/rfc5389#section-15.6'
+        'Error code should between 300 - 699, see https://tools.ietf.org/html/rfc5389#section-15.6',
       );
     }
 
     if (reason && reason.length > 128) {
       throw new Error(
-        'The reason phrase MUST be a UTF-8 encoded sequence of less than 128 characters'
+        'The reason phrase MUST be a UTF-8 encoded sequence of less than 128 characters',
       );
     }
 
     // Set default error reason for standart error codes.
     if (!reason && constants.errorNames.has(code)) {
-
       reason = constants.errorReason[constants.errorNames.get(code)];
     }
 
@@ -256,7 +255,7 @@ class StunRequest extends StunMessage {
 
     const attributeIntegrity = this.addAttribute(
       attributeType.MESSAGE_INTEGRITY,
-      EMPTY_MESSAGE_INTEGRITY
+      EMPTY_MESSAGE_INTEGRITY,
     );
     const message = this.toBuffer();
 
@@ -284,9 +283,7 @@ class StunRequest extends StunMessage {
     }
 
     const crc32buf = message.slice(0, -kStunFingerprintLength);
-    return attributeFingerprint.setValue(
-      toUInt32(crc32(crc32buf) ^ kStunFingerprintXorValue)
-    );
+    return attributeFingerprint.setValue(toUInt32(crc32(crc32buf) ^ kStunFingerprintXorValue));
   }
 
   /**

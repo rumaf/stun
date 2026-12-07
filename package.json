@@ -4,11 +4,13 @@
   "description": "Session Traversal Utilities for NAT (STUN) client and server.",
   "main": "src/index.js",
   "scripts": {
-    "lint": "npx eslint .",
-    "lint-fix": "npx eslint --fix .",
-    "cover": "npx jest --coverage",
-    "test": "npm run lint && npx jest",
-    "test-ci": "npm run lint && npm run cover"
+    "lint": "oxlint --deny-warnings .",
+    "lint-fix": "oxlint --fix .",
+    "fmt": "oxfmt src test examples",
+    "fmt-check": "oxfmt --check src test examples",
+    "cover": "node --test --experimental-test-coverage \"test/**/*.js\"",
+    "test": "npm run lint && npm run fmt-check && node --test \"test/**/*.js\"",
+    "test-ci": "npm run lint && npm run fmt-check && npm run cover"
   },
   "bin": "./src/cli.js",
   "repository": {
@@ -29,39 +31,15 @@
     "url": "https://github.com/nodertc/stun/issues"
   },
   "homepage": "https://github.com/nodertc/stun#readme",
-  "devDependencies": {
-    "eslint": "^10.16.0",
-    "eslint-plugin-prettier": "^5.5.7",
-    "jest": "^30.5.2",
-    "prettier": "^3.10.2"
-  },
   "dependencies": {
     "binary-data": "^0.6.0",
     "ip2buf": "^2.0.0"
   },
   "engines": {
-    "node": ">=18.0"
+    "node": ">=22.2"
   },
-  "jest": {
-    "modulePaths": [
-      "<rootDir>",
-      "<rootDir>/src"
-    ],
-    "testMatch": [
-      "**/test/**/*.js"
-    ],
-    "testPathIgnorePatterns": [
-      "<rootDir>/node_modules/"
-    ],
-    "coverageDirectory": "<rootDir>/coverage",
-    "collectCoverageFrom": [
-      "**/src/*.js",
-      "!**/src/cli.js",
-      "**/src/**/*.js"
-    ],
-    "coveragePathIgnorePatterns": [
-      "<rootDir>/node_modules/"
-    ],
-    "cacheDirectory": ".jest-cache"
+  "devDependencies": {
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0"
   }
 }
