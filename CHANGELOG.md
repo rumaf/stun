@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - RFC 7064 `stuns:` URIs: `request("stuns://host")` uses TLS over TCP, default port 5349. Options `rejectUnauthorized` and `ca`.
 - Tests for the CLI server, TLS requests and every RFC 8489 attribute.
 - `release.yml` workflow publishing to npm with provenance.
+- Opt-in online tests (`npm run test:online`) against public STUN and STUNS servers, run weekly by `online.yml`.
 
 ### Changed
 
