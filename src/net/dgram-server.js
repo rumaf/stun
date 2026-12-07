@@ -92,8 +92,13 @@ module.exports = class StunServer extends Emitter {
    * @param {Object} rinfo
    */
   #onMessage(message, rinfo) {
-    // First two bits of a STUN message are always zero (RFC 5389 section 6).
-    if (message.length === 0 || message[0] > 3) {
+    // RFC 8489 section 5: the two most significant bits are zero and the
+    // magic cookie is always present. Anything else is not STUN, drop it.
+    if (
+      message.length < 20 ||
+      message[0] > 3 ||
+      message.readUInt32BE(4) !== constants.kStunMagicCookie
+    ) {
       return;
     }
 

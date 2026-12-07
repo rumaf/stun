@@ -94,3 +94,21 @@ test("should emit `listening` event", () => {
   sock.emit("listening");
   assert.equal(server.emit.mock.callCount(), 1);
 });
+
+test("server drops datagrams without the magic cookie", () => {
+  const sock = new Emitter();
+  const server = new Server(sock);
+  server.process = mock.fn();
+
+  const withCookie = createMessage(messageType.BINDING_REQUEST).toBuffer();
+  const legacy = Buffer.from(withCookie);
+  legacy.writeUInt32BE(0, 4);
+
+  sock.emit("message", legacy, {});
+  sock.emit("message", Buffer.alloc(3), {});
+  sock.emit("message", Buffer.from("not stun at all, just noise!!"), {});
+  assert.equal(server.process.mock.callCount(), 0);
+
+  sock.emit("message", withCookie, {});
+  assert.equal(server.process.mock.callCount(), 1);
+});

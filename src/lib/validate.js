@@ -27,10 +27,6 @@ const toUInt32 = (x) => x >>> 0;
  * @returns {bool}
  */
 function validateFingerprint(message) {
-  if (message.isLegacy()) {
-    return false;
-  }
-
   const fingerprintAttribute = message.getAttribute(FINGERPRINT);
 
   if (fingerprintAttribute === undefined) {

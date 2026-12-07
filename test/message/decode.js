@@ -34,3 +34,9 @@ test("decode rejects invalid message length", () => {
   assert.throws(() => decode(Buffer.alloc(0)), RangeError);
   assert.throws(() => decode(Buffer.alloc(65536)), RangeError);
 });
+
+test("decode rejects messages without the magic cookie (RFC 3489)", () => {
+  const legacy = Buffer.alloc(20);
+  legacy.writeUInt16BE(0x0001, 0);
+  assert.throws(() => decode(legacy), /magic cookie/);
+});

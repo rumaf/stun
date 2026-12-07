@@ -201,7 +201,6 @@ const kStunMagicCookieBuffer = Buffer.from("2112A442", "hex");
 
 // Following value corresponds to an earlier version of STUN from
 // RFC3489.
-const kStunLegacyTransactionIdLength = 16;
 
 // STUN Message Integrity HMAC length.
 const kStunMessageIntegritySize = 20;
@@ -238,7 +237,6 @@ module.exports = {
   kStunTransactionIdLength,
   kStunMagicCookie,
   kStunMagicCookieBuffer,
-  kStunLegacyTransactionIdLength,
   kStunMessageIntegritySize,
   kStunMessageIntegritySha256Size,
   kStunTypeMask,

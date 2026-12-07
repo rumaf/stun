@@ -71,14 +71,6 @@ module.exports = class StunMessage {
   }
 
   /**
-   * Returns true if the message confirms to RFC3489 rather than RFC5389.
-   * @returns {boolean} The result of an operation.
-   */
-  isLegacy() {
-    return this.#cookie !== constants.kStunMagicCookie;
-  }
-
-  /**
    * Get the number of an attributes in the message.
    * @returns {number} The number of an attributes in the message.
    */

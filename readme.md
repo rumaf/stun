@@ -89,7 +89,6 @@ $ stun # started on udp/0.0.0.0:3478
 - [`class StunMessage`](#class-stun-message)
   - [`get type`](#class-stun-message-get-type)
   - [`get transactionId`](#class-stun-message-get-type)
-  - [`isLegacy(): bool`](#class-stun-message-is-legacy)
   - [`getAttribute(type): StunAttribute`](#class-stun-message-get-attribute)
   - [`hasAttribute(type): bool`](#class-stun-message-has-attribute)
   - [`get count: number`](#class-stun-message-get-count)
@@ -222,12 +221,6 @@ The `StunMessage` class is an utility that encapsulates the `STUN` protocol. Thi
 - **get `transactionId`**
 
 Returns the `type` and `transactionId` fields from the current message.
-
-<a name="class-stun-message-is-legacy" />
-
-- **`isLegacy(): bool`**
-
-Returns true if the message confirms to RFC3489 rather than RFC5389.
 
 <a name="class-stun-message-get-attribute" />
 

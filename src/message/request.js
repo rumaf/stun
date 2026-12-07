@@ -23,7 +23,6 @@ const {
   kStunMessageIntegritySha256Length,
   kStunTransactionIdLength,
   kStunMessageIntegritySize,
-  kStunLegacyTransactionIdLength,
 } = constants;
 
 const EMPTY_MESSAGE_INTEGRITY = Buffer.alloc(kStunMessageIntegritySize, 0);
@@ -436,11 +435,7 @@ StunRequest.prototype.setTransactionID = StunRequest.prototype.setTransactionId;
  * @returns {boolean} The result of an operation.
  */
 function isValidTransactionId(transactionId) {
-  return (
-    Buffer.isBuffer(transactionId) &&
-    (transactionId.length === kStunTransactionIdLength ||
-      transactionId.length === kStunLegacyTransactionIdLength)
-  );
+  return Buffer.isBuffer(transactionId) && transactionId.length === kStunTransactionIdLength;
 }
 
 /**
