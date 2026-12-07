@@ -129,3 +129,14 @@ test("responses with another transaction id are ignored", async () => {
   const response = await pending;
   assert.deepEqual(response.transactionId, message.transactionId);
 });
+
+test("the default port is 3478 when the URL has none", async () => {
+  const fake = Object.assign(new Emitter(), { send: mock.fn() });
+  const server = new StunServer(fake);
+
+  await assert.rejects(request("127.0.0.1", { server, retries: 0, timeout: 10 }), /timeout/);
+
+  const [, port, address] = fake.send.mock.calls[0].arguments;
+  assert.equal(port, 3478);
+  assert.equal(address, "127.0.0.1");
+});

@@ -22,12 +22,4 @@ export default class StunUnknownAttribute extends StunByteStringAttribute {
   get valueType() {
     return constants.attributeValueType.UNKNOWN;
   }
-
-  /**
-   * @private
-   * @returns {boolean}
-   */
-  write() {
-    return false;
-  }
 }

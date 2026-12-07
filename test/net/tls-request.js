@@ -27,7 +27,14 @@ before(async () => {
         mode === "wrong-id" ? undefined : req.transactionId,
       );
       res.addXorAddress("203.0.113.7", 4242);
-      socket.write(res.toBuffer());
+      const bytes = res.toBuffer();
+      const split = { "split-header": 5, "split-body": 20 }[mode];
+      if (split === undefined) {
+        socket.write(bytes);
+        return;
+      }
+      socket.write(bytes.subarray(0, split));
+      setTimeout(() => socket.write(bytes.subarray(split)), 30);
     });
     socket.on("error", () => {});
   });
@@ -73,4 +80,16 @@ test("non-stun protocols are rejected", async () => {
 test("stuns: rejects IP literals (RFC 8489 section 8)", async () => {
   await assert.rejects(request("stuns://127.0.0.1:5349"), /host name/);
   await assert.rejects(request("stuns://[::1]:5349"), /host name/);
+});
+
+test("stuns: reassembles a response split inside the header", async () => {
+  mode = "split-header";
+  const res = await request(`stuns://localhost:${port}`, { ca: cert });
+  assert.equal(res.getXorAddress().address, "203.0.113.7");
+});
+
+test("stuns: reassembles a response split between header and body", async () => {
+  mode = "split-body";
+  const res = await request(`stuns://localhost:${port}`, { ca: cert });
+  assert.equal(res.getXorAddress().port, 4242);
 });

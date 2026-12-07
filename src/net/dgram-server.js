@@ -79,8 +79,6 @@ export default class StunServer extends Emitter {
         this.emit(EVENT_BINDING_ERROR_RESPONSE, stunMessage, rinfo);
         this.emit("error", new StunResponseError(stunMessage, rinfo));
         break;
-      default:
-        break;
     }
   }
 

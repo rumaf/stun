@@ -312,11 +312,6 @@ class StunRequest extends StunMessage {
   addFingerprint() {
     const attributeFingerprint = this.addAttribute(attributeType.FINGERPRINT, 0);
     const message = this.toBuffer();
-
-    if (message.length === 0) {
-      return false;
-    }
-
     const crc32buf = message.subarray(0, -kStunFingerprintLength);
     return attributeFingerprint.setValue(toUInt32(crc32(crc32buf) ^ kStunFingerprintXorValue));
   }

@@ -93,15 +93,9 @@ function xorPort(port) {
  * @returns {string}
  */
 function xorIP(address, owner) {
-  let xored = null;
-
-  if (net.isIPv4(address)) {
-    xored = xorIPv4(pton4(address));
-  } else if (net.isIPv6(address)) {
-    xored = xorIPv6(pton6(address), owner.transactionId);
-  } else {
-    throw new Error(`Invalid ip address: ${address}`);
-  }
+  const xored = net.isIPv4(address)
+    ? xorIPv4(pton4(address))
+    : xorIPv6(pton6(address), owner.transactionId);
 
   return ntop(xored);
 }
