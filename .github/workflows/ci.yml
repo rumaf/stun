@@ -84,7 +84,7 @@ jobs:
             const pack = require("./pack.json");
             const entry = Array.isArray(pack) ? pack[0] : Object.values(pack)[0];
             const files = entry.files.map((f) => f.path);
-            const bad = files.filter((f) => !/^(src\/|types\/|package\.json|readme\.md|LICENSE|CHANGELOG\.md)/.test(f));
+            const bad = files.filter((f) => !/^(src\/|types\/|package\.json|README\.md|LICENSE|CHANGELOG\.md)/.test(f));
             if (bad.length || !files.includes("types/index.d.ts")) {
               console.error("unexpected package contents:", bad, files.includes("types/index.d.ts"));
               process.exit(1);
