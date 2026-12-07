@@ -25,14 +25,14 @@ const AddressPacket = {
   address: buffer(({ node }) => (node.family === STUN_ADDRESS_4 ? 4 : 16)),
 };
 
-const kPort = Symbol("kPort");
-const kAddress = Symbol("kAddress");
-const kFamily = Symbol("kFamily");
-
 /**
  * This class implements STUN attribute for ip/port pair.
  */
 module.exports = class StunAddressAttribute extends StunAttribute {
+  #port;
+  #address;
+  #family;
+
   /**
    * @class StunAddressAttribute
    * @param {number} type Attribute type.
@@ -42,9 +42,9 @@ module.exports = class StunAddressAttribute extends StunAttribute {
   constructor(type, address, port) {
     super(type);
 
-    this[kPort] = 0;
-    this[kAddress] = null;
-    this[kFamily] = null;
+    this.#port = 0;
+    this.#address = null;
+    this.#family = null;
 
     this.setPort(port);
     this.setAddress(address);
@@ -90,9 +90,9 @@ module.exports = class StunAddressAttribute extends StunAttribute {
    */
   get value() {
     return {
-      port: this[kPort],
-      family: this[kFamily],
-      address: this[kAddress],
+      port: this.#port,
+      family: this.#family,
+      address: this.#address,
     };
   }
 
@@ -103,7 +103,7 @@ module.exports = class StunAddressAttribute extends StunAttribute {
    */
   setPort(port) {
     if (isPort(port)) {
-      this[kPort] = port;
+      this.#port = port;
       return true;
     }
 
@@ -117,8 +117,8 @@ module.exports = class StunAddressAttribute extends StunAttribute {
    */
   setAddress(address) {
     if (net.isIP(address)) {
-      this[kAddress] = address;
-      this[kFamily] = net.isIPv4(address) ? FAMILY_4 : FAMILY_6;
+      this.#address = address;
+      this.#family = net.isIPv4(address) ? FAMILY_4 : FAMILY_6;
 
       return true;
     }

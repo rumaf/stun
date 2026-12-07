@@ -8,13 +8,13 @@ const {
 const constants = require("../lib/constants");
 const StunAttribute = require("./stun-attribute");
 
-const kErrorCode = Symbol("kErrorCode");
-const kErrorReason = Symbol("kErrorReason");
-
 /**
  * This class implements STUN attribute for errors.
  */
 module.exports = class StunErrorCodeAttribute extends StunAttribute {
+  #errorCode;
+  #errorReason;
+
   /**
    * @class {StunErrorCodeAttribute}
    * @param {number} type Attribute type.
@@ -24,15 +24,15 @@ module.exports = class StunErrorCodeAttribute extends StunAttribute {
   constructor(type, code, reason) {
     super(type);
 
-    this[kErrorCode] = 0;
-    this[kErrorReason] = "";
+    this.#errorCode = 0;
+    this.#errorReason = "";
 
     if (Number.isInteger(code)) {
-      this[kErrorCode] = code;
+      this.#errorCode = code;
     }
 
     if (typeof reason === "string" && reason.length < 128) {
-      this[kErrorReason] = reason;
+      this.#errorReason = reason;
     }
   }
 
@@ -70,7 +70,7 @@ module.exports = class StunErrorCodeAttribute extends StunAttribute {
    * @returns {number}
    */
   get code() {
-    return this[kErrorCode];
+    return this.#errorCode;
   }
 
   /**
@@ -78,7 +78,7 @@ module.exports = class StunErrorCodeAttribute extends StunAttribute {
    * @returns {string}
    */
   get reason() {
-    return this[kErrorReason];
+    return this.#errorReason;
   }
 
   /**

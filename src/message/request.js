@@ -26,11 +26,6 @@ const {
   kStunLegacyTransactionIdLength,
 } = constants;
 
-const kMessageType = Symbol.for("kMessageType");
-const kTransactionId = Symbol.for("kTransctionId");
-const kCookie = Symbol.for("kCookie");
-const kAttributes = Symbol.for("kAttributes");
-
 const EMPTY_MESSAGE_INTEGRITY = Buffer.alloc(kStunMessageIntegritySize, 0);
 const EMPTY_MESSAGE_INTEGRITY_SHA256 = Buffer.alloc(kStunMessageIntegritySha256Size, 0);
 
@@ -46,7 +41,7 @@ class StunRequest extends StunMessage {
    * @param {number} type - A message type, see constants.
    */
   setType(type) {
-    this[kMessageType] = Number(type);
+    this._type = Number(type);
   }
 
   /**
@@ -59,7 +54,7 @@ class StunRequest extends StunMessage {
       return false;
     }
 
-    this[kTransactionId] = transactionId;
+    this._transactionId = transactionId;
     return true;
   }
 
@@ -74,7 +69,7 @@ class StunRequest extends StunMessage {
     attribute.setOwner(this);
 
     /** @type {StunAttribute[]} */
-    const attribute_ = this[kAttributes];
+    const attribute_ = this._attributes;
 
     // It should be one unique attribute type per message.
     if (this.hasAttribute(type)) {
@@ -92,7 +87,7 @@ class StunRequest extends StunMessage {
    */
   removeAttribute(type) {
     /** @type {StunAttribute[]} */
-    const attribute_ = this[kAttributes];
+    const attribute_ = this._attributes;
 
     const index = attribute_.findIndex((attribute) => attribute.type === type);
 
@@ -118,7 +113,7 @@ class StunRequest extends StunMessage {
       next[j] = attribute_[j + offset];
     }
 
-    this[kAttributes] = next;
+    this._attributes = next;
     return attribute;
   }
 
@@ -419,7 +414,7 @@ class StunRequest extends StunMessage {
    */
   write(encodeStream) {
     /** @type {StunAttribute[]} */
-    const attrmap = this[kAttributes];
+    const attrmap = this._attributes;
 
     const attributes_ = attrmap.map((attribute) => ({
       type: attribute.type,
@@ -430,7 +425,7 @@ class StunRequest extends StunMessage {
       header: {
         type: this.type,
         length: encodingLength(attributes_, array(StunAttributePacket, attributes_.length)),
-        cookie: this[kCookie],
+        cookie: this._cookie,
         transaction: this.transactionId,
       },
       attributes: attributes_,

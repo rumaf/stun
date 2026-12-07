@@ -20,15 +20,13 @@ const isStunIndication = 0x010;
 const isStunSuccessResponse = 0x100;
 const isStunErrorResponse = 0x110;
 
-const kSocket = Symbol("kSocket");
-const kHandleMessage = Symbol("kHandleMessage");
-const kHandleClose = Symbol("kHandleClose");
-const kHandleListening = Symbol("kHandleListening");
-const kClosed = Symbol("kClosed");
-const kOnMessage = Symbol("kOnMessage");
-
 // This class imlplements a STUN server.
 module.exports = class StunServer extends Emitter {
+  #socket;
+  #handleMessage;
+  #handleClose;
+  #handleListening;
+
   /**
    * @class StunServer
    * @param {dgram.Socket} socket
@@ -36,22 +34,22 @@ module.exports = class StunServer extends Emitter {
   constructor(socket) {
     super();
 
-    this[kSocket] = socket;
-    this[kHandleMessage] = this[kOnMessage].bind(this);
-    this[kHandleClose] = this.close.bind(this);
-    this[kHandleListening] = () => this.emit("listening");
+    this.#socket = socket;
+    this.#handleMessage = this.#onMessage.bind(this);
+    this.#handleClose = this.close.bind(this);
+    this.#handleListening = () => this.emit("listening");
 
-    socket.on("message", this[kHandleMessage]);
-    socket.once("close", this[kHandleClose]);
-    socket.once("listening", this[kHandleListening]);
+    socket.on("message", this.#handleMessage);
+    socket.once("close", this.#handleClose);
+    socket.once("listening", this.#handleListening);
   }
 
   /**
    * @private
    * @returns {boolean}
    */
-  get [kClosed]() {
-    return this[kSocket] === null;
+  get #closed() {
+    return this.#socket === null;
   }
 
   /**
@@ -93,7 +91,7 @@ module.exports = class StunServer extends Emitter {
    * @param {Buffer} message
    * @param {Object} rinfo
    */
-  [kOnMessage](message, rinfo) {
+  #onMessage(message, rinfo) {
     // First two bits of a STUN message are always zero (RFC 5389 section 6).
     if (message.length === 0 || message[0] > 3) {
       return;
@@ -118,7 +116,7 @@ module.exports = class StunServer extends Emitter {
       this.once("listening", callback);
     }
 
-    this[kSocket].bind(port, address);
+    this.#socket.bind(port, address);
   }
 
   /**
@@ -131,7 +129,7 @@ module.exports = class StunServer extends Emitter {
    * @returns {bool}
    */
   send(request, port, address, callback) {
-    if (this[kClosed]) {
+    if (this.#closed) {
       return false;
     }
 
@@ -139,7 +137,7 @@ module.exports = class StunServer extends Emitter {
       return false;
     }
 
-    this[kSocket].send(request.toBuffer(), port, address, callback);
+    this.#socket.send(request.toBuffer(), port, address, callback);
     return true;
   }
 
@@ -147,15 +145,15 @@ module.exports = class StunServer extends Emitter {
    * Close a STUN server.
    */
   close() {
-    if (this[kClosed]) {
+    if (this.#closed) {
       return;
     }
 
-    this[kSocket].removeListener("message", this[kHandleMessage]);
-    this[kSocket].removeListener("close", this[kHandleClose]);
-    this[kSocket].removeListener("listening", this[kHandleListening]);
+    this.#socket.removeListener("message", this.#handleMessage);
+    this.#socket.removeListener("close", this.#handleClose);
+    this.#socket.removeListener("listening", this.#handleListening);
 
-    this[kSocket] = null;
+    this.#socket = null;
     this.emit("close");
   }
 };

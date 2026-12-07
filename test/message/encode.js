@@ -28,17 +28,13 @@ test("should encode request", () => {
 test("should encode response", () => {
   const message = new StunResponse();
 
-  const kMessageType = Symbol.for("kMessageType");
-  const kTransactionId = Symbol.for("kTransctionId");
-  const kAttributes = Symbol.for("kAttributes");
-
-  message[kMessageType] = messageType.BINDING_REQUEST;
-  message[kTransactionId] = Buffer.from("d00558707bb8cc6a633a9df7", "hex");
+  message._type = messageType.BINDING_REQUEST;
+  message._transactionId = Buffer.from("d00558707bb8cc6a633a9df7", "hex");
 
   const attribute = attributes.create(attributeType.XOR_MAPPED_ADDRESS, "192.168.1.35", 63524);
   attribute.setOwner(message);
 
-  message[kAttributes].push(attribute);
+  message._attributes.push(attribute);
 
   const expectedBuffer = Buffer.from([
     0, 0x01 /* Type */, 0, 12 /* Length */, 0x21, 0x12, 0xa4, 0x42 /* Cookie */, 0xd0, 0x05, 0x58,

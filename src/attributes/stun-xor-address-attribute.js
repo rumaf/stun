@@ -6,12 +6,12 @@ const { ntop } = require("../lib/util");
 const constants = require("../lib/constants");
 const StunAddressAttribute = require("./stun-address-attribute");
 
-const kOwner = Symbol("kOwner");
-
 /**
  * This class implements STUN attribute for XORed ip address and port.
  */
 module.exports = class StunXorAddressAttribute extends StunAddressAttribute {
+  #owner;
+
   /**
    * @class StunXorAddressAttribute
    * @param {number} type Attribute type.
@@ -21,7 +21,7 @@ module.exports = class StunXorAddressAttribute extends StunAddressAttribute {
   constructor(type, address, port) {
     super(type, address, port);
 
-    this[kOwner] = null;
+    this.#owner = null;
   }
 
   /**
@@ -56,7 +56,7 @@ module.exports = class StunXorAddressAttribute extends StunAddressAttribute {
    * @param {StunMessage} owner
    */
   setOwner(owner) {
-    this[kOwner] = owner;
+    this.#owner = owner;
   }
 
   /**
@@ -69,8 +69,8 @@ module.exports = class StunXorAddressAttribute extends StunAddressAttribute {
 
     packet.port = xorPort(packet.port);
 
-    if (this[kOwner] !== null) {
-      packet.address = xorIP(packet.address, this[kOwner]);
+    if (this.#owner !== null) {
+      packet.address = xorIP(packet.address, this.#owner);
     }
 
     return packet;

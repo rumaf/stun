@@ -4,33 +4,62 @@ const constants = require("../lib/constants");
 
 const { kStunTransactionIdLength } = constants;
 
-const kMessageType = Symbol.for("kMessageType");
-const kTransactionId = Symbol.for("kTransctionId");
-const kCookie = Symbol.for("kCookie");
-const kAttributes = Symbol.for("kAttributes");
-
 const EMPTY_TRANSACTION_ID = Buffer.alloc(kStunTransactionIdLength, 0);
 
 /**
  * Base class for a STUN message.
  */
 module.exports = class StunMessage {
-  /**
-   * @class StunMessage
-   */
-  constructor() {
-    this[kMessageType] = 0;
-    this[kTransactionId] = EMPTY_TRANSACTION_ID;
-    this[kCookie] = constants.kStunMagicCookie;
-    this[kAttributes] = [];
+  #type = 0;
+  #transactionId = EMPTY_TRANSACTION_ID;
+  #cookie = constants.kStunMagicCookie;
+  #attributes = [];
+
+  // Package-internal accessors for StunRequest, encode.js and decode.js.
+  // Not part of the public API.
+  get _type() {
+    return this.#type;
   }
 
+  set _type(value) {
+    this.#type = value;
+  }
+
+  get _transactionId() {
+    return this.#transactionId;
+  }
+
+  set _transactionId(value) {
+    this.#transactionId = value;
+  }
+
+  get _cookie() {
+    return this.#cookie;
+  }
+
+  get _attributes() {
+    return this.#attributes;
+  }
+
+  set _attributes(value) {
+    this.#attributes = value;
+  }
+
+  /**
+   * Copy the header fields of a decoded packet. Used by decode.js.
+   * @param {{type: number, transaction: Buffer, cookie: number}} header
+   */
+  _initHeader(header) {
+    this.#type = header.type;
+    this.#transactionId = header.transaction;
+    this.#cookie = header.cookie;
+  }
   /**
    * Get the type of the message.
    * @returns {number}
    */
   get type() {
-    return this[kMessageType];
+    return this.#type;
   }
 
   /**
@@ -38,7 +67,7 @@ module.exports = class StunMessage {
    * @returns {Buffer}
    */
   get transactionId() {
-    return this[kTransactionId];
+    return this.#transactionId;
   }
 
   /**
@@ -46,7 +75,7 @@ module.exports = class StunMessage {
    * @returns {boolean} The result of an operation.
    */
   isLegacy() {
-    return this[kCookie] !== constants.kStunMagicCookie;
+    return this.#cookie !== constants.kStunMagicCookie;
   }
 
   /**
@@ -55,7 +84,7 @@ module.exports = class StunMessage {
    */
   get count() {
     /** @type {StunAttribute[]} */
-    const attribute = this[kAttributes];
+    const attribute = this.#attributes;
 
     return attribute.length;
   }
@@ -67,7 +96,7 @@ module.exports = class StunMessage {
    */
   getAttribute(type) {
     /** @type {StunAttribute[]} */
-    const attributes = this[kAttributes];
+    const attributes = this.#attributes;
 
     return attributes.find((attribute) => attribute.type === type);
   }
@@ -85,7 +114,7 @@ module.exports = class StunMessage {
    * Iterator over attributes.
    */
   *[Symbol.iterator]() {
-    for (const attribute of this[kAttributes]) {
+    for (const attribute of this.#attributes) {
       yield attribute;
     }
   }

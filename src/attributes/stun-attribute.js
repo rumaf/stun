@@ -4,18 +4,18 @@ const { createEncodeStream } = require("binary-data");
 
 const EMPTY_BUFFER = Buffer.alloc(0);
 
-const kAttributeType = Symbol("kAttributeType");
-
 /**
  * This class implements an abstract STUN attribute.
  */
 module.exports = class StunAttribute {
+  #attributeType;
+
   /**
    * @class StunAttribute
    * @param {number} type Attribute type.
    */
   constructor(type) {
-    this[kAttributeType] = type;
+    this.#attributeType = type;
   }
 
   /**
@@ -23,7 +23,7 @@ module.exports = class StunAttribute {
    * @returns {number}
    */
   get type() {
-    return this[kAttributeType];
+    return this.#attributeType;
   }
 
   /**

@@ -5,11 +5,6 @@ const StunResponse = require("./response");
 const { StunMessagePacket } = require("../lib/protocol");
 const attributes = require("../lib/attributes");
 
-const kMessageType = Symbol.for("kMessageType");
-const kTransactionId = Symbol.for("kTransctionId");
-const kCookie = Symbol.for("kCookie");
-const kAttributes = Symbol.for("kAttributes");
-
 // 20 byte header; 65535 is the biggest datagram we accept.
 const STUN_MIN_LENGTH = 20;
 const STUN_MAX_LENGTH = 0xffff;
@@ -30,11 +25,9 @@ function decode(message) {
 
   const response = new StunResponse();
 
-  response[kMessageType] = packet.header.type;
-  response[kTransactionId] = packet.header.transaction;
-  response[kCookie] = packet.header.cookie;
+  response._initHeader(packet.header);
 
-  response[kAttributes] = packet.attributes.map((attribute) =>
+  response._attributes = packet.attributes.map((attribute) =>
     attributes.parse(attribute, response),
   );
 
