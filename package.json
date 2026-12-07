@@ -37,7 +37,6 @@
   },
   "dependencies": {
     "binary-data": "^0.6.0",
-    "buffer-xor": "^2.0.2",
     "debug": "^4.4.3",
     "ip2buf": "^2.0.0",
     "minimist": "^1.2.8",

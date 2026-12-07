@@ -1,7 +1,6 @@
 'use strict';
 
 const net = require('net');
-const xor = require('buffer-xor');
 const { pton4, pton6 } = require('ip2buf');
 const { ntop } = require('../lib/util');
 const constants = require('../lib/constants');
@@ -122,4 +121,18 @@ function xorIPv4(address) {
  */
 function xorIPv6(address, transactionId) {
   return xor(address, Buffer.concat([constants.kStunMagicCookieBuffer, transactionId]));
+}
+
+/**
+ * XOR `a` with `b`, cycling over `b` is not needed: result has length of `a`.
+ * @param {Buffer} a
+ * @param {Buffer} b
+ * @returns {Buffer}
+ */
+function xor(a, b) {
+  const out = Buffer.allocUnsafe(Math.min(a.length, b.length));
+  for (let i = 0; i < out.length; i++) {
+    out[i] = a[i] ^ b[i];
+  }
+  return out;
 }
