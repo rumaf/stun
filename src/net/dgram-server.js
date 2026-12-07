@@ -1,10 +1,10 @@
-'use strict';
+"use strict";
 
-const Emitter = require('events');
-const StunRequest = require('../message/request');
-const decode = require('../message/decode');
-const constants = require('../lib/constants');
-const { StunMessageError, StunResponseError } = require('../lib/errors');
+const Emitter = require("events");
+const StunRequest = require("../message/request");
+const decode = require("../message/decode");
+const constants = require("../lib/constants");
+const { StunMessageError, StunResponseError } = require("../lib/errors");
 
 const {
   eventNames: {
@@ -20,12 +20,12 @@ const isStunIndication = 0x010;
 const isStunSuccessResponse = 0x100;
 const isStunErrorResponse = 0x110;
 
-const kSocket = Symbol('kSocket');
-const kHandleMessage = Symbol('kHandleMessage');
-const kHandleClose = Symbol('kHandleClose');
-const kHandleListening = Symbol('kHandleListening');
-const kClosed = Symbol('kClosed');
-const kOnMessage = Symbol('kOnMessage');
+const kSocket = Symbol("kSocket");
+const kHandleMessage = Symbol("kHandleMessage");
+const kHandleClose = Symbol("kHandleClose");
+const kHandleListening = Symbol("kHandleListening");
+const kClosed = Symbol("kClosed");
+const kOnMessage = Symbol("kOnMessage");
 
 // This class imlplements a STUN server.
 module.exports = class StunServer extends Emitter {
@@ -39,11 +39,11 @@ module.exports = class StunServer extends Emitter {
     this[kSocket] = socket;
     this[kHandleMessage] = this[kOnMessage].bind(this);
     this[kHandleClose] = this.close.bind(this);
-    this[kHandleListening] = () => this.emit('listening');
+    this[kHandleListening] = () => this.emit("listening");
 
-    socket.on('message', this[kHandleMessage]);
-    socket.once('close', this[kHandleClose]);
-    socket.once('listening', this[kHandleListening]);
+    socket.on("message", this[kHandleMessage]);
+    socket.once("close", this[kHandleClose]);
+    socket.once("listening", this[kHandleListening]);
   }
 
   /**
@@ -65,7 +65,7 @@ module.exports = class StunServer extends Emitter {
     try {
       stunMessage = decode(message);
     } catch {
-      this.emit('error', new StunMessageError(message, rinfo));
+      this.emit("error", new StunMessageError(message, rinfo));
       return;
     }
 
@@ -81,7 +81,7 @@ module.exports = class StunServer extends Emitter {
         break;
       case isStunErrorResponse:
         this.emit(EVENT_BINDING_ERROR_RESPONSE, stunMessage, rinfo);
-        this.emit('error', new StunResponseError(stunMessage, rinfo));
+        this.emit("error", new StunResponseError(stunMessage, rinfo));
         break;
       default:
         break;
@@ -109,13 +109,13 @@ module.exports = class StunServer extends Emitter {
    * @param {Function} [callback]
    */
   listen(port, address, callback) {
-    if (typeof address === 'function') {
+    if (typeof address === "function") {
       callback = address;
       address = undefined;
     }
 
-    if (typeof callback === 'function') {
-      this.once('listening', callback);
+    if (typeof callback === "function") {
+      this.once("listening", callback);
     }
 
     this[kSocket].bind(port, address);
@@ -151,11 +151,11 @@ module.exports = class StunServer extends Emitter {
       return;
     }
 
-    this[kSocket].removeListener('message', this[kHandleMessage]);
-    this[kSocket].removeListener('close', this[kHandleClose]);
-    this[kSocket].removeListener('listening', this[kHandleListening]);
+    this[kSocket].removeListener("message", this[kHandleMessage]);
+    this[kSocket].removeListener("close", this[kHandleClose]);
+    this[kSocket].removeListener("listening", this[kHandleListening]);
 
     this[kSocket] = null;
-    this.emit('close');
+    this.emit("close");
   }
 };

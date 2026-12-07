@@ -1,15 +1,15 @@
-'use strict';
+"use strict";
 
 const {
   encode,
   decode,
   types: { uint8, string, reserved },
-} = require('binary-data');
-const constants = require('../lib/constants');
-const StunAttribute = require('./stun-attribute');
+} = require("binary-data");
+const constants = require("../lib/constants");
+const StunAttribute = require("./stun-attribute");
 
-const kErrorCode = Symbol('kErrorCode');
-const kErrorReason = Symbol('kErrorReason');
+const kErrorCode = Symbol("kErrorCode");
+const kErrorReason = Symbol("kErrorReason");
 
 /**
  * This class implements STUN attribute for errors.
@@ -25,13 +25,13 @@ module.exports = class StunErrorCodeAttribute extends StunAttribute {
     super(type);
 
     this[kErrorCode] = 0;
-    this[kErrorReason] = '';
+    this[kErrorReason] = "";
 
     if (Number.isInteger(code)) {
       this[kErrorCode] = code;
     }
 
-    if (typeof reason === 'string' && reason.length < 128) {
+    if (typeof reason === "string" && reason.length < 128) {
       this[kErrorReason] = reason;
     }
   }
@@ -107,7 +107,7 @@ module.exports = class StunErrorCodeAttribute extends StunAttribute {
       reserved: reserved(uint8, 2),
       errorClass: uint8,
       code: uint8,
-      reason: string(Buffer.byteLength(this.reason), 'utf8'),
+      reason: string(Buffer.byteLength(this.reason), "utf8"),
     };
 
     const packet = {

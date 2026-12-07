@@ -1,13 +1,13 @@
-'use strict';
+"use strict";
 
 const {
   encode,
   types: { buffer },
-} = require('binary-data');
-const constants = require('../lib/constants');
-const StunAttribute = require('./stun-attribute');
+} = require("binary-data");
+const constants = require("../lib/constants");
+const StunAttribute = require("./stun-attribute");
 
-const kValue = Symbol('kValue');
+const kValue = Symbol("kValue");
 
 /**
  * This class implements STUN attribute for strings and buffers.
@@ -19,7 +19,7 @@ module.exports = class StunByteStringAttribute extends StunAttribute {
    * @param {string|Buffer} value
    * @param {string} encoding
    */
-  constructor(type, value, encoding = 'utf8') {
+  constructor(type, value, encoding = "utf8") {
     super(type);
 
     this[kValue] = null;
@@ -57,13 +57,13 @@ module.exports = class StunByteStringAttribute extends StunAttribute {
    * @param {string} encoding
    * @returns {bool}
    */
-  setValue(value, encoding = 'utf8') {
+  setValue(value, encoding = "utf8") {
     if (Buffer.isBuffer(value)) {
       this[kValue] = value;
       return true;
     }
 
-    if (typeof value === 'string') {
+    if (typeof value === "string") {
       this[kValue] = Buffer.from(value, encoding);
       return true;
     }

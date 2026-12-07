@@ -1,8 +1,8 @@
-'use strict';
+"use strict";
 
 const {
   types: { uint8, uint16be, uint32be, buffer, array, reserved },
-} = require('binary-data');
+} = require("binary-data");
 
 // This file contains schemas of a STUN messages
 // for encoding / decoding.
@@ -26,7 +26,7 @@ const StunHeaderProto = {
 // with header and attributes.
 const StunMessagePacket = {
   header: StunHeaderProto,
-  attributes: array(StunAttributePacket, ({ current }) => current.header.length, 'bytes'),
+  attributes: array(StunAttributePacket, ({ current }) => current.header.length, "bytes"),
 };
 
 module.exports = {

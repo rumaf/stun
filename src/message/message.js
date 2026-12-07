@@ -1,13 +1,13 @@
-'use strict';
+"use strict";
 
-const constants = require('../lib/constants');
+const constants = require("../lib/constants");
 
 const { kStunTransactionIdLength } = constants;
 
-const kMessageType = Symbol.for('kMessageType');
-const kTransactionId = Symbol.for('kTransctionId');
-const kCookie = Symbol.for('kCookie');
-const kAttributes = Symbol.for('kAttributes');
+const kMessageType = Symbol.for("kMessageType");
+const kTransactionId = Symbol.for("kTransctionId");
+const kCookie = Symbol.for("kCookie");
+const kAttributes = Symbol.for("kAttributes");
 
 const EMPTY_TRANSACTION_ID = Buffer.alloc(kStunTransactionIdLength, 0);
 

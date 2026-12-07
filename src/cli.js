@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 
-'use strict';
+"use strict";
 
-const dgram = require('dgram');
-const { parseArgs } = require('util');
-const stun = require('.');
-const { version } = require('../package');
+const dgram = require("dgram");
+const { parseArgs } = require("util");
+const stun = require(".");
+const { version } = require("../package");
 
 const { values: options } = parseArgs({
   strict: false, // ignore unknown flags, like minimist did
   options: {
-    port: { type: 'string', short: 'p' },
-    help: { type: 'boolean', short: 'h' },
+    port: { type: "string", short: "p" },
+    help: { type: "boolean", short: "h" },
   },
 });
 
@@ -39,14 +39,14 @@ const isLegalPort = (port) => Number.isInteger(port) && port > 0 && port <= 0xff
 
 const cliPort = Number(options.port);
 
-const socket = dgram.createSocket('udp4');
-const server = stun.createServer(socket);
+const socket = dgram.createSocket("udp4");
+const server = stun.createServer({ type: "udp4", socket });
 
 const { STUN_BINDING_RESPONSE, STUN_EVENT_BINDING_REQUEST } = stun.constants;
 const userAgent = `node/${process.version} stun/v${version}`;
 
 server.on(STUN_EVENT_BINDING_REQUEST, (request, rinfo) => {
-  const message = stun.createMessage(STUN_BINDING_RESPONSE);
+  const message = stun.createMessage(STUN_BINDING_RESPONSE, request.transactionId);
 
   message.addXorAddress(rinfo.address, rinfo.port);
   message.addSoftware(userAgent);
@@ -54,7 +54,7 @@ server.on(STUN_EVENT_BINDING_REQUEST, (request, rinfo) => {
   server.send(message, rinfo.port, rinfo.address);
 });
 
-server.on('error', (error) => {
+server.on("error", (error) => {
   process.stderr.write(error.message);
 
   if (error instanceof stun.StunError) {
@@ -63,7 +63,7 @@ server.on('error', (error) => {
     process.stderr.write(` received from ${address}:${port}`);
   }
 
-  process.stderr.write('\n');
+  process.stderr.write("\n");
 });
 
 socket.bind(isLegalPort(cliPort) ? cliPort : 3478, () => {

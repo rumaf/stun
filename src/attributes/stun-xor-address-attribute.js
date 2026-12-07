@@ -1,12 +1,12 @@
-'use strict';
+"use strict";
 
-const net = require('net');
-const { pton4, pton6 } = require('ip2buf');
-const { ntop } = require('../lib/util');
-const constants = require('../lib/constants');
-const StunAddressAttribute = require('./stun-address-attribute');
+const net = require("net");
+const { pton4, pton6 } = require("ip2buf");
+const { ntop } = require("../lib/util");
+const constants = require("../lib/constants");
+const StunAddressAttribute = require("./stun-address-attribute");
 
-const kOwner = Symbol('kOwner');
+const kOwner = Symbol("kOwner");
 
 /**
  * This class implements STUN attribute for XORed ip address and port.

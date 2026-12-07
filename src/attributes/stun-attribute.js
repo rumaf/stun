@@ -1,10 +1,10 @@
-'use strict';
+"use strict";
 
-const { createEncodeStream } = require('binary-data');
+const { createEncodeStream } = require("binary-data");
 
 const EMPTY_BUFFER = Buffer.alloc(0);
 
-const kAttributeType = Symbol('kAttributeType');
+const kAttributeType = Symbol("kAttributeType");
 
 /**
  * This class implements an abstract STUN attribute.
@@ -30,7 +30,7 @@ module.exports = class StunAttribute {
    * Get attribute value.
    */
   get value() {
-    throw new Error('Not implemented');
+    throw new Error("Not implemented");
   }
 
   /**
@@ -61,7 +61,7 @@ module.exports = class StunAttribute {
    * @private
    */
   write() {
-    throw new Error('Not implemented');
+    throw new Error("Not implemented");
   }
 
   /**

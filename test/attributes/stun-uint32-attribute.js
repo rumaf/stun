@@ -1,13 +1,13 @@
-'use strict';
+"use strict";
 
-const { test } = require('node:test');
-const assert = require('node:assert/strict');
-const constants = require('../../src/lib/constants');
-const StunUInt32Attribute = require('../../src/attributes/stun-uint32-attribute');
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const constants = require("../../src/lib/constants");
+const StunUInt32Attribute = require("../../src/attributes/stun-uint32-attribute");
 
 const type = constants.attributeType.FINGERPRINT;
 
-test('encode', () => {
+test("encode", () => {
   const attribute = new StunUInt32Attribute(type, 0x23456701);
 
   const expectedBuffer = Buffer.alloc(4);
@@ -16,7 +16,7 @@ test('encode', () => {
   assert.deepEqual(attribute.toBuffer(), expectedBuffer);
 });
 
-test('decode', () => {
+test("decode", () => {
   const expectedNumber = 0x23456701;
   const message = Buffer.alloc(4);
   message.writeUInt32BE(expectedNumber);

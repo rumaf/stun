@@ -1,7 +1,7 @@
-'use strict';
+"use strict";
 
-const dgram = require('dgram');
-const StunServer = require('./dgram-server');
+const dgram = require("dgram");
+const StunServer = require("./dgram-server");
 
 module.exports = {
   createServer,
@@ -17,14 +17,14 @@ module.exports = {
  */
 function createServer(options = {}) {
   switch (options.type) {
-    case 'udp4':
-    case 'udp6':
+    case "udp4":
+    case "udp6":
       return createDgramServer(options);
     default:
       break;
   }
 
-  throw new Error('Invalid server type.');
+  throw new Error("Invalid server type.");
 }
 
 /**
@@ -47,8 +47,8 @@ function createDgramServer(options = {}) {
   const server = new StunServer(socket);
 
   if (!isExternalSocket) {
-    socket.on('error', (error) => server.emit('error', error));
-    server.once('close', () => socket.close());
+    socket.on("error", (error) => server.emit("error", error));
+    server.once("close", () => socket.close());
   }
 
   return server;

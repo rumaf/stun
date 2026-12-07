@@ -1,14 +1,14 @@
-'use strict';
+"use strict";
 
 const {
   encode,
   decode,
   types: { uint16be, array },
-} = require('binary-data');
-const constants = require('../lib/constants');
-const StunAttribute = require('./stun-attribute');
+} = require("binary-data");
+const constants = require("../lib/constants");
+const StunAttribute = require("./stun-attribute");
 
-const kAttributeTypes = Symbol('kAttributeTypes');
+const kAttributeTypes = Symbol("kAttributeTypes");
 
 module.exports = class StunUInt16ListAttribute extends StunAttribute {
   /**

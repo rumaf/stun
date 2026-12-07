@@ -1,14 +1,14 @@
-'use strict';
+"use strict";
 
-const binary = require('binary-data');
-const StunResponse = require('./response');
-const { StunMessagePacket } = require('../lib/protocol');
-const attributes = require('../lib/attributes');
+const binary = require("binary-data");
+const StunResponse = require("./response");
+const { StunMessagePacket } = require("../lib/protocol");
+const attributes = require("../lib/attributes");
 
-const kMessageType = Symbol.for('kMessageType');
-const kTransactionId = Symbol.for('kTransctionId');
-const kCookie = Symbol.for('kCookie');
-const kAttributes = Symbol.for('kAttributes');
+const kMessageType = Symbol.for("kMessageType");
+const kTransactionId = Symbol.for("kTransctionId");
+const kCookie = Symbol.for("kCookie");
+const kAttributes = Symbol.for("kAttributes");
 
 module.exports = decode;
 

@@ -1,11 +1,11 @@
-'use strict';
+"use strict";
 
-const debug = require('util').debuglog('stun');
-const StunServer = require('../net/dgram-server');
-const StunRequest = require('../message/request');
-const { messageType, eventNames } = require('../lib/constants');
-const { createServer } = require('../net/create-server');
-const { createMessage } = require('../lib/create-message');
+const debug = require("util").debuglog("stun");
+const StunServer = require("../net/dgram-server");
+const StunRequest = require("../message/request");
+const { messageType, eventNames } = require("../lib/constants");
+const { createServer } = require("../net/create-server");
+const { createMessage } = require("../lib/create-message");
 
 module.exports = {
   request: fromCallback(request),
@@ -18,7 +18,7 @@ module.exports = {
  */
 function fromCallback(fn) {
   return function (...args) {
-    if (typeof args.at(-1) === 'function') {
+    if (typeof args.at(-1) === "function") {
       return fn.apply(this, args);
     }
 
@@ -52,7 +52,7 @@ const defaultRetryOptions = {
  * @param {Function} callback
  */
 function request(url, options = {}, callback) {
-  if (typeof options === 'function') {
+  if (typeof options === "function") {
     callback = options;
     options = {};
   }
@@ -60,37 +60,37 @@ function request(url, options = {}, callback) {
   // if no proto, prepend stun://
   const { port, protocol, hostname } = new URL(/:\/\//.test(url) ? url : `stun://${url}`);
 
-  if (protocol !== 'stun:') {
+  if (protocol !== "stun:") {
     process.nextTick(callback, new Error(`Invalid protocol '${protocol}'`));
     return;
   }
 
-  debug('start request to %s:%s', hostname, port || 3478);
+  debug("start request to %s:%s", hostname, port || 3478);
 
   let server;
   let message;
   let externalServer = false;
 
   if (options.server instanceof StunServer) {
-    debug('use external server');
+    debug("use external server");
     server = options.server;
     externalServer = true;
   } else {
-    debug('create server');
+    debug("create server");
     const { socket } = options;
-    server = createServer({ type: 'udp4', socket });
+    server = createServer({ type: "udp4", socket });
   }
 
   if (options.message instanceof StunRequest) {
-    debug('use external message');
+    debug("use external message");
     message = options.message;
   } else {
-    debug('create BINDING_REQUEST message');
+    debug("create BINDING_REQUEST message");
     message = createMessage(messageType.BINDING_REQUEST);
   }
 
   const retrier = () => {
-    debug('send message');
+    debug("send message");
     server.send(message, port || 3478, hostname);
   };
 
@@ -101,7 +101,7 @@ function request(url, options = {}, callback) {
   });
 
   server.on(eventNames.EVENT_BINDING_RESPONSE, onResponse);
-  server.on('error', onError);
+  server.on("error", onError);
 
   /**
    * Error handler.
@@ -110,7 +110,7 @@ function request(url, options = {}, callback) {
   function onError(error) {
     // check stun err for transation
 
-    debug('got stun error %s', error.message);
+    debug("got stun error %s", error.message);
     done(error);
   }
 
@@ -119,13 +119,13 @@ function request(url, options = {}, callback) {
    * @param {StunResponse} response
    */
   function onResponse(response) {
-    debug('got response');
+    debug("got response");
     if (Buffer.compare(message.transactionId, response.transactionId) !== 0) {
-      debug('invalid transaction id, skip');
+      debug("invalid transaction id, skip");
       return;
     }
 
-    debug('success');
+    debug("success");
     done(null, response);
   }
 
@@ -133,12 +133,12 @@ function request(url, options = {}, callback) {
    * Remove request's handlers.
    */
   function cleanup() {
-    debug('clean up');
-    server.removeListener('error', onError);
+    debug("clean up");
+    server.removeListener("error", onError);
     server.removeListener(eventNames.EVENT_BINDING_RESPONSE, onResponse);
 
     if (!externalServer) {
-      debug('close server');
+      debug("close server");
       server.close();
     }
   }
@@ -156,7 +156,7 @@ function request(url, options = {}, callback) {
  */
 function retry(fn, options, callback) {
   let handle;
-  debug('retry options %o', options);
+  debug("retry options %o", options);
 
   /**
    * Clean up.
@@ -168,7 +168,7 @@ function retry(fn, options, callback) {
       clearTimeout(handle);
     }
 
-    debug('done');
+    debug("done");
     callback(error, result);
   }
 
@@ -178,7 +178,7 @@ function retry(fn, options, callback) {
    */
   function attempt(count) {
     const next = () => {
-      debug('attempt %s', count);
+      debug("attempt %s", count);
       fn();
       attempt(count + 1);
     };
@@ -191,11 +191,11 @@ function retry(fn, options, callback) {
     const retries = count - 1;
     const rto = options.timeout << retries;
     const timeout = Math.min(rto, options.maxTimeout);
-    debug('start timer %s (rto = %s)', timeout, rto);
+    debug("start timer %s (rto = %s)", timeout, rto);
 
     if (count > options.retries) {
-      debug('max retries %s / %s', retries, options.retries);
-      handle = setTimeout(() => done(new Error('timeout')), timeout);
+      debug("max retries %s / %s", retries, options.retries);
+      handle = setTimeout(() => done(new Error("timeout")), timeout);
     } else {
       handle = setTimeout(next, timeout);
     }

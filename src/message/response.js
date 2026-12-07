@@ -1,7 +1,7 @@
-'use strict';
+"use strict";
 
-const StunMessage = require('./message');
-const { attributeType } = require('../lib/constants');
+const StunMessage = require("./message");
+const { attributeType } = require("../lib/constants");
 
 /**
  * Get a value of an attribute of the message.
@@ -12,7 +12,7 @@ const { attributeType } = require('../lib/constants');
 function getAttribute(message, type) {
   const attribute = message.getAttribute(type);
 
-  if (typeof attribute !== 'undefined') {
+  if (typeof attribute !== "undefined") {
     return attribute.value;
   }
 }
@@ -135,7 +135,7 @@ module.exports = class StunResponse extends StunMessage {
   getFingerprint() {
     const attribute = getAttribute(this, attributeType.FINGERPRINT);
 
-    if (typeof attribute === 'number') {
+    if (typeof attribute === "number") {
       return attribute.value >>> 0;
     }
   }
@@ -147,7 +147,7 @@ module.exports = class StunResponse extends StunMessage {
   getPriority() {
     const attribute = getAttribute(this, attributeType.PRIORITY);
 
-    if (typeof attribute === 'number') {
+    if (typeof attribute === "number") {
       return attribute.value >> 0;
     }
   }

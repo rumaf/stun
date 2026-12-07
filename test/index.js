@@ -1,22 +1,22 @@
-'use strict';
+"use strict";
 
-const { test, describe } = require('node:test');
-const assert = require('node:assert/strict');
-const stun = require('../src/index');
-const constants = require('../src/lib/constants');
+const { test, describe } = require("node:test");
+const assert = require("node:assert/strict");
+const stun = require("../src/index");
+const constants = require("../src/lib/constants");
 
-describe('should export', () => {
+describe("should export", () => {
   const exportTable = [
-    'createMessage',
-    'createServer',
-    'validateFingerprint',
-    'validateMessageIntegrity',
-    'StunMessage',
-    'StunServer',
-    'StunError',
-    'StunMessageError',
-    'StunResponseError',
-    'constants',
+    "createMessage",
+    "createServer",
+    "validateFingerprint",
+    "validateMessageIntegrity",
+    "StunMessage",
+    "StunServer",
+    "StunError",
+    "StunMessageError",
+    "StunResponseError",
+    "constants",
   ];
 
   const exports = Object.keys(stun);
@@ -28,7 +28,7 @@ describe('should export', () => {
   }
 });
 
-describe('should export constants', () => {
+describe("should export constants", () => {
   for (const messageType of Object.keys(constants.messageType)) {
     const type = `STUN_${messageType}`;
 

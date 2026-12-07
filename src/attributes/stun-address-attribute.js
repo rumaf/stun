@@ -1,22 +1,22 @@
-'use strict';
+"use strict";
 
-const net = require('net');
-const assert = require('assert');
+const net = require("net");
+const assert = require("assert");
 const {
   encode,
   decode,
   types: { uint8, uint16be, buffer, reserved },
-} = require('binary-data');
-const { pton4, pton6 } = require('ip2buf');
-const { ntop } = require('../lib/util');
-const constants = require('../lib/constants');
-const StunAttribute = require('./stun-attribute');
+} = require("binary-data");
+const { pton4, pton6 } = require("ip2buf");
+const { ntop } = require("../lib/util");
+const constants = require("../lib/constants");
+const StunAttribute = require("./stun-attribute");
 
 const STUN_ADDRESS_4 = 1;
 const STUN_ADDRESS_6 = 2;
 
-const FAMILY_4 = 'IPv4';
-const FAMILY_6 = 'IPv6';
+const FAMILY_4 = "IPv4";
+const FAMILY_6 = "IPv6";
 
 const AddressPacket = {
   $reserved: reserved(uint8, 1),
@@ -25,9 +25,9 @@ const AddressPacket = {
   address: buffer(({ node }) => (node.family === STUN_ADDRESS_4 ? 4 : 16)),
 };
 
-const kPort = Symbol('kPort');
-const kAddress = Symbol('kAddress');
-const kFamily = Symbol('kFamily');
+const kPort = Symbol("kPort");
+const kAddress = Symbol("kAddress");
+const kFamily = Symbol("kFamily");
 
 /**
  * This class implements STUN attribute for ip/port pair.

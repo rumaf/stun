@@ -1,8 +1,8 @@
-'use strict';
+"use strict";
 
-const crypto = require('crypto');
-const defaultConstants = require('./constants');
-const StunRequest = require('../message/request');
+const crypto = require("crypto");
+const defaultConstants = require("./constants");
+const StunRequest = require("../message/request");
 
 module.exports = {
   createTransaction,

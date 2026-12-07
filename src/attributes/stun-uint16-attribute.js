@@ -1,15 +1,15 @@
-'use strict';
+"use strict";
 
 const {
   encode,
   types: { uint16be },
-} = require('binary-data');
-const constants = require('../lib/constants');
-const StunAttribute = require('./stun-attribute');
+} = require("binary-data");
+const constants = require("../lib/constants");
+const StunAttribute = require("./stun-attribute");
 
 const MAX_UINT16 = 0xffff;
 
-const kValue = Symbol('kValue');
+const kValue = Symbol("kValue");
 
 /**
  * This class implements STUN attribute for uint16 numbers.

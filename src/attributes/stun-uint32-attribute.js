@@ -1,15 +1,15 @@
-'use strict';
+"use strict";
 
 const {
   encode,
   types: { uint32be },
-} = require('binary-data');
-const constants = require('../lib/constants');
-const StunAttribute = require('./stun-attribute');
+} = require("binary-data");
+const constants = require("../lib/constants");
+const StunAttribute = require("./stun-attribute");
 
 const MAX_UINT32 = -1 >>> 0;
 
-const kValue = Symbol('kValue');
+const kValue = Symbol("kValue");
 
 /**
  * This class implements STUN attribute for UInt32 numbers.

@@ -1,10 +1,10 @@
-'use strict';
+"use strict";
 
-const binary = require('binary-data');
-const { StunMessagePacket, StunAttributePacket } = require('../lib/protocol');
+const binary = require("binary-data");
+const { StunMessagePacket, StunAttributePacket } = require("../lib/protocol");
 
-const kCookie = Symbol.for('kCookie');
-const kAttributes = Symbol.for('kAttributes');
+const kCookie = Symbol.for("kCookie");
+const kAttributes = Symbol.for("kAttributes");
 
 const {
   types: { array },

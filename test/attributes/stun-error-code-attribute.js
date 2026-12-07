@@ -1,15 +1,15 @@
-'use strict';
+"use strict";
 
-const { test } = require('node:test');
-const assert = require('node:assert/strict');
-const StunErrorCodeAttribute = require('../../src/attributes/stun-error-code-attribute');
-const constants = require('../../src/lib/constants');
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const StunErrorCodeAttribute = require("../../src/attributes/stun-error-code-attribute");
+const constants = require("../../src/lib/constants");
 
 const type = constants.attributeType.ERROR_CODE;
 const code = constants.errorCode.TRY_ALTERNATE;
 const reason = constants.errorReason.TRY_ALTERNATE;
 
-test('encode', () => {
+test("encode", () => {
   const attribute = new StunErrorCodeAttribute(type, code, reason);
 
   const header = Buffer.from([0, 0, 3, code % 100]);
@@ -26,7 +26,7 @@ test('encode', () => {
   assert.deepEqual(attribute.toBuffer(), expectedBuffer);
 });
 
-test('decode', () => {
+test("decode", () => {
   const header = Buffer.from([0, 0, 3, code % 100]);
 
   const message = Buffer.concat([header, Buffer.from(reason)]);

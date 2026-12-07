@@ -1,9 +1,9 @@
-'use strict';
+"use strict";
 
 // This file contains various constants of the STUN protocol, as specified
 // in RFC 5389, and its descendants.
 
-const { createMessageType } = require('./util');
+const { createMessageType } = require("./util");
 
 // These are the classes for STUN message types defined in RFC 5389.
 const classType = {
@@ -77,24 +77,24 @@ const errorNames = Object.keys(errorCode).reduce(errorNameReducer, new Map());
 
 // Strings for the error codes above.
 const errorReason = {
-  TRY_ALTERNATE: 'Try Alternate Server',
-  BAD_REQUEST: 'Bad Request',
-  UNAUTHORIZED: 'Unauthorized',
-  UNKNOWN_ATTRIBUTE: 'Unknown Attribute',
-  STALE_CREDENTIALS: 'Stale Credentials',
-  STALE_NONCE: 'Stale Nonce',
-  SERVER_ERROR: 'Server Error',
+  TRY_ALTERNATE: "Try Alternate Server",
+  BAD_REQUEST: "Bad Request",
+  UNAUTHORIZED: "Unauthorized",
+  UNKNOWN_ATTRIBUTE: "Unknown Attribute",
+  STALE_CREDENTIALS: "Stale Credentials",
+  STALE_NONCE: "Stale Nonce",
+  SERVER_ERROR: "Server Error",
 
   // RFC 5245-defined errors.
-  ROLE_CONFLICT: 'Role Conflict',
+  ROLE_CONFLICT: "Role Conflict",
 
   // RFC 5766-defined errors.
-  FORBIDDEN: 'Forbidden',
-  ALLOCATION_MISMATCH: 'Allocation Mismatch',
-  WRONG_CREDENTIALS: 'Wrong Credentials',
-  UNSUPPORTED_PROTOCOL: 'Unsupported Transport Protocol',
-  ALLOCATION_QUOTA: 'Allocation Quota Reached',
-  INSUFFICIENT_CAPACITY: 'Insufficient Capacity',
+  FORBIDDEN: "Forbidden",
+  ALLOCATION_MISMATCH: "Allocation Mismatch",
+  WRONG_CREDENTIALS: "Wrong Credentials",
+  UNSUPPORTED_PROTOCOL: "Unsupported Transport Protocol",
+  ALLOCATION_QUOTA: "Allocation Quota Reached",
+  INSUFFICIENT_CAPACITY: "Insufficient Capacity",
 };
 
 /**
@@ -171,10 +171,10 @@ const attributeValueType = {
 };
 
 const eventNames = {
-  EVENT_BINDING_REQUEST: 'bindingRequest',
-  EVENT_BINDING_INDICATION: 'bindingIndication',
-  EVENT_BINDING_RESPONSE: 'bindingResponse',
-  EVENT_BINDING_ERROR_RESPONSE: 'bindingError',
+  EVENT_BINDING_REQUEST: "bindingRequest",
+  EVENT_BINDING_INDICATION: "bindingIndication",
+  EVENT_BINDING_RESPONSE: "bindingResponse",
+  EVENT_BINDING_ERROR_RESPONSE: "bindingError",
 };
 
 const kStunFingerprintXorValue = 0x5354554e;
@@ -182,7 +182,7 @@ const kStunFingerprintXorValue = 0x5354554e;
 // Following values correspond to RFC5389.
 const kStunTransactionIdLength = 12;
 const kStunMagicCookie = 0x2112a442;
-const kStunMagicCookieBuffer = Buffer.from('2112A442', 'hex');
+const kStunMagicCookieBuffer = Buffer.from("2112A442", "hex");
 
 // Following value corresponds to an earlier version of STUN from
 // RFC3489.

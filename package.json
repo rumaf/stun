@@ -15,7 +15,7 @@
   "bin": "./src/cli.js",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/nodertc/stun.git"
+    "url": "git+https://github.com/rumaf/stun.git"
   },
   "keywords": [
     "webrtc",
@@ -28,9 +28,9 @@
   "author": "Dmitry Tsvettsikh <me@reklatsmasters.com>",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/nodertc/stun/issues"
+    "url": "https://github.com/rumaf/stun/issues"
   },
-  "homepage": "https://github.com/nodertc/stun#readme",
+  "homepage": "https://github.com/rumaf/stun#readme",
   "dependencies": {
     "binary-data": "^0.6.0",
     "ip2buf": "^2.0.0"

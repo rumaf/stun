@@ -1,12 +1,12 @@
-'use strict';
+"use strict";
 
-const { test } = require('node:test');
-const assert = require('node:assert/strict');
-const StunResponse = require('../../src/message/response');
-const decode = require('../../src/message/decode');
-const { messageType } = require('../../src/lib/constants');
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const StunResponse = require("../../src/message/response");
+const decode = require("../../src/message/decode");
+const { messageType } = require("../../src/lib/constants");
 
-test('should decode', () => {
+test("should decode", () => {
   const packet = Buffer.from([
     0, 0x01 /* Type */, 0, 12 /* Length */, 0x21, 0x12, 0xa4, 0x42 /* Cookie */, 0xd0, 0x05, 0x58,
     0x70, 0x7b, 0xb8, 0xcc, 0x6a, 0x63, 0x3a, 0x9d, 0xf7 /* Transaction */, 0,
@@ -18,13 +18,13 @@ test('should decode', () => {
 
   assert.ok(message instanceof StunResponse);
   assert.equal(message.type, messageType.BINDING_REQUEST);
-  assert.deepEqual(message.transactionId, Buffer.from('d00558707bb8cc6a633a9df7', 'hex'));
+  assert.deepEqual(message.transactionId, Buffer.from("d00558707bb8cc6a633a9df7", "hex"));
   assert.equal(message.count, 1);
 
   const xorAddress = message.getXorAddress();
   assert.deepEqual(xorAddress, {
     port: 63524,
-    family: 'IPv4',
-    address: '192.168.1.35',
+    family: "IPv4",
+    address: "192.168.1.35",
   });
 });

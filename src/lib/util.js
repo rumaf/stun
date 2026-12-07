@@ -1,4 +1,4 @@
-'use strict';
+"use strict";
 
 module.exports = {
   createMessageType,
@@ -28,7 +28,7 @@ module.exports = {
  */
 function createMessageType(method, clas) {
   if (!isNumber(method) || !isNumber(clas)) {
-    throw new TypeError('Expected number.');
+    throw new TypeError("Expected number.");
   }
 
   const firstBit = clas & 0b1;
@@ -40,7 +40,7 @@ function createMessageType(method, clas) {
 
   // Last 2 bits of message type should be 0.
   if (partLast > 0b11111) {
-    throw new Error('Invalid method.');
+    throw new Error("Invalid method.");
   }
 
   let type = 0;
@@ -71,11 +71,11 @@ function isNumber(m) {
  */
 function ntop(buf) {
   if (buf.length === 4) {
-    return buf.join('.');
+    return buf.join(".");
   }
 
   if (buf.length !== 16) {
-    throw new TypeError('Expected 4 or 16 byte buffer.');
+    throw new TypeError("Expected 4 or 16 byte buffer.");
   }
 
   const groups = [];
@@ -86,13 +86,13 @@ function ntop(buf) {
   let start = -1;
   let length = 0;
   for (let i = 0; i < 8;) {
-    if (groups[i] !== '0') {
+    if (groups[i] !== "0") {
       i++;
       continue;
     }
 
     let j = i;
-    while (j < 8 && groups[j] === '0') j++;
+    while (j < 8 && groups[j] === "0") j++;
     if (j - i > length) {
       start = i;
       length = j - i;
@@ -101,8 +101,8 @@ function ntop(buf) {
   }
 
   if (length < 2) {
-    return groups.join(':');
+    return groups.join(":");
   }
 
-  return `${groups.slice(0, start).join(':')}::${groups.slice(start + length).join(':')}`;
+  return `${groups.slice(0, start).join(":")}::${groups.slice(start + length).join(":")}`;
 }

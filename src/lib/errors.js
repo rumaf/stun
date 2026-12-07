@@ -1,9 +1,9 @@
-'use strict';
+"use strict";
 
-const { attributeType } = require('./constants');
+const { attributeType } = require("./constants");
 
-const kPacket = Symbol('packet');
-const kSender = Symbol('sender');
+const kPacket = Symbol("packet");
+const kSender = Symbol("sender");
 
 /**
  * Base class for STUN errors.
@@ -18,7 +18,7 @@ class StunError extends Error {
   constructor(message, packet, sender) {
     super(message);
 
-    this.name = 'StunError';
+    this.name = "StunError";
     this[kPacket] = packet;
     this[kSender] = sender;
   }
@@ -50,9 +50,9 @@ class StunMessageError extends StunError {
    * @param {Object} sender
    */
   constructor(packet, sender) {
-    super('Invalid message', packet, sender);
+    super("Invalid message", packet, sender);
 
-    this.name = 'StunMessageError';
+    this.name = "StunMessageError";
   }
 }
 
@@ -67,11 +67,11 @@ class StunResponseError extends StunError {
    */
   constructor(packet, sender) {
     const error = packet.getAttribute(attributeType.ERROR_CODE);
-    const message = error !== undefined ? error.reason : 'Unknown error';
+    const message = error !== undefined ? error.reason : "Unknown error";
 
     super(message, packet, sender);
 
-    this.name = 'StunResponseError';
+    this.name = "StunResponseError";
 
     if (error !== undefined) {
       this.code = error.code;

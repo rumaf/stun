@@ -1,10 +1,10 @@
-'use strict';
+"use strict";
 
-const { test } = require('node:test');
-const assert = require('node:assert/strict');
-const { messageType } = require('../../src/lib/constants');
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const { messageType } = require("../../src/lib/constants");
 
-test('rfc5766 message types', () => {
+test("rfc5766 message types", () => {
   // These constants taken from webrtc source code at
   // https://chromium.googlesource.com/external/webrtc/+/master/p2p/base/stun.h
 

@@ -1,9 +1,9 @@
-'use strict';
+"use strict";
 
-const crypto = require('crypto');
-const { crc32 } = require('zlib');
-const constants = require('./constants');
-const encode = require('../message/encode');
+const crypto = require("crypto");
+const { crc32 } = require("zlib");
+const constants = require("./constants");
+const encode = require("../message/encode");
 
 const { FINGERPRINT, MESSAGE_INTEGRITY } = constants.attributeType;
 const { kStunFingerprintXorValue, kStunFingerprintLength, kStunMessageIntegrityLength } = constants;
@@ -70,7 +70,7 @@ function validateMessageIntegrity(message, password) {
     buf.writeUInt16BE(currentLength - kStunFingerprintLength, 2);
   }
 
-  const hmac = crypto.createHmac('sha1', password);
+  const hmac = crypto.createHmac("sha1", password);
   hmac.update(buf);
 
   return hmac.digest().equals(messageIntegrityAttribute.value);

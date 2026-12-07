@@ -1,17 +1,17 @@
-'use strict';
+"use strict";
 
-const crypto = require('crypto');
-const { crc32 } = require('zlib');
+const crypto = require("crypto");
+const { crc32 } = require("zlib");
 const {
   createEncodeStream,
   encode,
   encodingLength,
   types: { array },
-} = require('binary-data');
-const StunMessage = require('./message');
-const constants = require('../lib/constants');
-const attributes = require('../lib/attributes');
-const { StunMessagePacket, StunAttributePacket } = require('../lib/protocol');
+} = require("binary-data");
+const StunMessage = require("./message");
+const constants = require("../lib/constants");
+const attributes = require("../lib/attributes");
+const { StunMessagePacket, StunAttributePacket } = require("../lib/protocol");
 
 const {
   attributeType,
@@ -24,10 +24,10 @@ const {
   kStunLegacyTransactionIdLength,
 } = constants;
 
-const kMessageType = Symbol.for('kMessageType');
-const kTransactionId = Symbol.for('kTransctionId');
-const kCookie = Symbol.for('kCookie');
-const kAttributes = Symbol.for('kAttributes');
+const kMessageType = Symbol.for("kMessageType");
+const kTransactionId = Symbol.for("kTransctionId");
+const kCookie = Symbol.for("kCookie");
+const kAttributes = Symbol.for("kAttributes");
 
 const EMPTY_MESSAGE_INTEGRITY = Buffer.alloc(kStunMessageIntegritySize, 0);
 
@@ -159,8 +159,8 @@ class StunRequest extends StunMessage {
   addUsername(username) {
     if (username.length > 513) {
       throw new Error(
-        'Username should be less than 513 bytes, see' +
-          ' https://tools.ietf.org/html/rfc5389#section-15.3',
+        "Username should be less than 513 bytes, see" +
+          " https://tools.ietf.org/html/rfc5389#section-15.3",
       );
     }
     return this.addAttribute(attributeType.USERNAME, username);
@@ -181,13 +181,13 @@ class StunRequest extends StunMessage {
     // value MUST be between 0 and 99.
     if (code < 300 || code > 699) {
       throw new Error(
-        'Error code should between 300 - 699, see https://tools.ietf.org/html/rfc5389#section-15.6',
+        "Error code should between 300 - 699, see https://tools.ietf.org/html/rfc5389#section-15.6",
       );
     }
 
     if (reason && reason.length > 128) {
       throw new Error(
-        'The reason phrase MUST be a UTF-8 encoded sequence of less than 128 characters',
+        "The reason phrase MUST be a UTF-8 encoded sequence of less than 128 characters",
       );
     }
 
@@ -263,7 +263,7 @@ class StunRequest extends StunMessage {
       return false;
     }
 
-    const hmac = crypto.createHmac('sha1', key);
+    const hmac = crypto.createHmac("sha1", key);
     hmac.update(message.slice(0, -kStunMessageIntegrityLength));
 
     return attributeIntegrity.setValue(hmac.digest());
@@ -293,7 +293,7 @@ class StunRequest extends StunMessage {
    */
   addPriority(priority) {
     if (!Number.isInteger(priority) || !isINT32(priority)) {
-      throw new TypeError('The argument should be 32-bit integer.');
+      throw new TypeError("The argument should be 32-bit integer.");
     }
 
     return this.addAttribute(attributeType.PRIORITY, priority);
@@ -316,7 +316,7 @@ class StunRequest extends StunMessage {
     assertBindingRequest(this.type);
 
     if (!Buffer.isBuffer(tiebreaker) || tiebreaker.length !== 8) {
-      throw new Error('The content of the attribute shoud be a 64-bit unsigned integer');
+      throw new Error("The content of the attribute shoud be a 64-bit unsigned integer");
     }
 
     return this.addAttribute(attributeType.ICE_CONTROLLED, tiebreaker);
@@ -331,7 +331,7 @@ class StunRequest extends StunMessage {
     assertBindingRequest(this.type);
 
     if (!Buffer.isBuffer(tiebreaker) || tiebreaker.length !== 8) {
-      throw new Error('The content of the attribute shoud be a 64-bit unsigned integer');
+      throw new Error("The content of the attribute shoud be a 64-bit unsigned integer");
     }
 
     return this.addAttribute(attributeType.ICE_CONTROLLING, tiebreaker);
@@ -399,8 +399,8 @@ function isValidTransactionId(transactionId) {
  * @param {any} string
  */
 function assert128string(string) {
-  if (typeof string !== 'string' || string.length > 128) {
-    throw new Error('The argument MUST be a UTF-8 encoded sequence of less than 128 characters');
+  if (typeof string !== "string" || string.length > 128) {
+    throw new Error("The argument MUST be a UTF-8 encoded sequence of less than 128 characters");
   }
 }
 
@@ -415,7 +415,7 @@ function assertErrorType(type) {
     type === messageType.REFRESH_ERROR_RESPONSE;
 
   if (!isErrorType) {
-    throw new Error('The attribute should be in ERROR_RESPONSE messages');
+    throw new Error("The attribute should be in ERROR_RESPONSE messages");
   }
 }
 
@@ -425,7 +425,7 @@ function assertErrorType(type) {
  */
 function assertBindingRequest(type) {
   if (type !== messageType.BINDING_REQUEST) {
-    throw new Error('The attribute should present in a Binding request.');
+    throw new Error("The attribute should present in a Binding request.");
   }
 }
 
