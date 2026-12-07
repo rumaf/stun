@@ -29,30 +29,17 @@ before(async () => {
 
 after(() => socket.close());
 
-test("should work", (t, done) => {
-  request(`stun://${url}`, (error, res) => {
-    assert.equal(error, null);
-    assert.ok(res instanceof StunResponse);
-
-    done();
-  });
-});
-
-test("should work as promise", async () => {
+test("should work", async () => {
   const res = await request(`stun://${url}`);
   assert.ok(res instanceof StunResponse);
 });
 
-test("url normalization should work", (t, done) => {
-  request(url, (error, res) => {
-    assert.equal(error, null);
-    assert.ok(res instanceof StunResponse);
-
-    done();
-  });
+test("url normalization should work", async () => {
+  const res = await request(url);
+  assert.ok(res instanceof StunResponse);
 });
 
-test("should use provided STUN server", (t, done) => {
+test("should use provided STUN server", async () => {
   const socket = {
     on: mock.fn(),
     once: mock.fn(),
@@ -61,26 +48,18 @@ test("should use provided STUN server", (t, done) => {
   const server = new StunServer(socket);
   server.send = mock.fn();
 
-  request(url, { server, retries: 0 }, () => {
-    assert.equal(server.send.mock.callCount(), 1);
-    done();
-  });
+  await assert.rejects(request(url, { server, retries: 0, timeout: 20 }), /timeout/);
+  assert.equal(server.send.mock.callCount(), 1);
 });
 
-test("should use provided message", (t, done) => {
+test("should use provided message", async () => {
   const server = createServer({ type: "udp4" });
   const request_ = createMessage(messageType.BINDING_REQUEST);
 
-  const options = {
-    server,
-    retries: 0,
-    message: request_,
-  };
-
-  request(url, options, (error, res) => {
-    assert.equal(error, null);
+  try {
+    const res = await request(url, { server, retries: 0, message: request_ });
     assert.deepEqual(res.transactionId, request_.transactionId);
+  } finally {
     server.close();
-    done();
-  });
+  }
 });

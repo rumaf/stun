@@ -25,17 +25,6 @@ npm i stun
 ```js
 const stun = require("stun");
 
-stun.request("stun.l.google.com:19302", (err, res) => {
-  if (err) {
-    console.error(err);
-  } else {
-    const { address } = res.getXorAddress();
-    console.log("your ip", address);
-  }
-});
-
-// or with promise
-
 const res = await stun.request("stun.l.google.com:19302");
 console.log("your ip", res.getXorAddress().address);
 ```
@@ -54,7 +43,7 @@ $ stun # started on udp/0.0.0.0:3478
 - [`createServer(options: Object): StunServer`](#create-server)
 - [`validateFingerprint(message: StunMessage): bool`](#validate-fingerprint)
 - [`validateMessageIntegrity(message: StunMessage, key: string): bool`](#validate-message-integrity)
-- [`request(url: string, [options: RequestOptions], callback: function): void`](#request)
+- [`validateMessageIntegritySha256(message: StunMessage, key: string): bool`](#validate-message-integrity-sha256)
 - [`encode(message: StunMessage): Buffer`](#encode)
 - [`decode(message: Buffer): StunResponse`](#decode)
 - [`class StunRequest`](#class-stun-request)
@@ -172,13 +161,17 @@ stunServer.on("bindingResponse", (msg) => {
 });
 ```
 
-<a name="request" />
+<a name="validate-message-integrity-sha256" />
 
-#### `request(url: string, [options: RequestOptions], callback: function): void`
+#### `validateMessageIntegritySha256(message: StunMessage, key: string): bool`
+
+Check a `MESSAGE_INTEGRITY_SHA256` attribute (RFC 8489) if it is specified.
+
+<a name="request" />
 
 #### `request(url: string, [options: RequestOptions]): Promise`
 
-Create a request `STUN_BINDING_REQUEST` to stun server, follow [RFC5389](https://tools.ietf.org/html/rfc5389). The first argument may be a host (`stun.example.com`), host with port (`stun.example.com:1234`) or host with port and protocol (`stun://stun.example.com:1234`). By default, port is 3478.
+Create a request `STUN_BINDING_REQUEST` to stun server, follow [RFC8489](https://tools.ietf.org/html/rfc8489). The first argument may be a host (`stun.example.com`), host with port (`stun.example.com:1234`) or host with port and protocol (`stun://stun.example.com:1234`). By default, port is 3478. The `stuns:` protocol (RFC 7064) uses TLS over TCP, default port is 5349.
 
 All options described below are optional.
 
@@ -189,7 +182,12 @@ All options described below are optional.
 - `options.maxTimeout: number`- Maximal RTO, default is infinity.
 - `options.retries: number` - Maximal the number of retries, default is 6
 
-The last argument is a function with 2 arguments `err` and `res`. It's follow nodejs callback style. The second argument is instance of `StunMessage`.
+For `stuns:` only `timeout` (socket timeout in ms, default 5000) and these options apply:
+
+- `options.rejectUnauthorized: boolean` - Reject untrusted TLS certificates, default is `true`.
+- `options.ca: string | Buffer` - Extra CA certificate(s) to trust.
+
+Resolves with an instance of `StunResponse`. Rejects on timeout, TLS errors or an invalid transaction id. Callbacks are not supported since v4.
 
 <a name="encode" />
 
@@ -470,6 +468,30 @@ Remove a `type` attribute from the current message. Returns true if an attribute
 - **`addMessageIntegrity(key: string)`**
 
 Adds a `MESSAGE-INTEGRITY` attribute that is valid for the current message. The `key` is the HMAC key used to generate the cryptographic HMAC hash.
+
+<a name="class-stun-message-rfc8489" />
+
+- **`addMessageIntegritySha256(key: string | Buffer)`**
+
+Adds a `MESSAGE-INTEGRITY-SHA256` attribute (RFC 8489). Returns `false` if the message already has `MESSAGE-INTEGRITY`.
+
+- **`addUserhash(username: string, realm: string)`**
+
+Adds a `USERHASH` attribute: `SHA-256(username ":" realm)`, sent instead of `USERNAME`.
+
+- **`addPasswordAlgorithm(algorithm: number, [params: Buffer])`**
+
+Adds a `PASSWORD-ALGORITHM` attribute. See `STUN_PASSWORD_ALGORITHM_MD5` and `STUN_PASSWORD_ALGORITHM_SHA_256`.
+
+- **`addPasswordAlgorithms(algorithms: Array<{ algorithm: number, params?: Buffer }>)`**
+
+Adds a `PASSWORD-ALGORITHMS` attribute, used by servers to advertise supported algorithms.
+
+- **`addAlternateDomain(domain: string)`**
+
+Adds an `ALTERNATE-DOMAIN` attribute, the FQDN companion of `ALTERNATE-SERVER`.
+
+The matching `StunResponse` getters are `getMessageIntegritySha256()`, `getUserhash()`, `getPasswordAlgorithm()`, `getPasswordAlgorithms()` and `getAlternateDomain()`.
 
 <a name="class-stun-message-add-fingerprint" />
 
