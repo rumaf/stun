@@ -44,11 +44,34 @@ test("MESSAGE-INTEGRITY-SHA256 with FINGERPRINT", () => {
   assert.ok(stun.validateFingerprint(response));
 });
 
-test("MESSAGE-INTEGRITY-SHA256 refused next to MESSAGE-INTEGRITY, missing key", () => {
+test("MESSAGE-INTEGRITY and -SHA256 together, with FINGERPRINT (RFC 8489 section 9.1.2)", () => {
   const message = build();
-  assert.equal(message.addMessageIntegritySha256(""), false);
-  message.addMessageIntegrity("secret");
-  assert.equal(message.addMessageIntegritySha256("secret"), false);
+  message.addUsername("alice");
+  assert.ok(message.addMessageIntegrity("secret"));
+  assert.ok(message.addMessageIntegritySha256("secret"));
+  assert.ok(message.addFingerprint());
+
+  const response = decode(message.toBuffer());
+  assert.ok(stun.validateMessageIntegrity(response, "secret"));
+  assert.ok(stun.validateMessageIntegritySha256(response, "secret"));
+  assert.ok(stun.validateFingerprint(response));
+  assert.ok(!stun.validateMessageIntegrity(response, "wrong"));
+  assert.ok(!stun.validateMessageIntegritySha256(response, "wrong"));
+});
+
+test("integrity attributes are rejected without a key", () => {
+  assert.equal(build().addMessageIntegritySha256(""), false);
+  assert.equal(build().addMessageIntegrity(""), false);
+});
+
+test("tampering is detected", () => {
+  const message = build();
+  message.addUsername("alice");
+  message.addMessageIntegritySha256("secret");
+
+  const buf = message.toBuffer();
+  buf[buf.indexOf("alice")] ^= 1;
+  assert.ok(!stun.validateMessageIntegritySha256(decode(buf), "secret"));
 });
 
 test("validateMessageIntegritySha256 is false when attribute is absent", () => {

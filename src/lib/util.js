@@ -2,6 +2,7 @@
 
 module.exports = {
   createMessageType,
+  integrityInput,
   ntop,
 };
 
@@ -105,4 +106,28 @@ function ntop(buf) {
   }
 
   return `${groups.slice(0, start).join(":")}::${groups.slice(start + length).join(":")}`;
+}
+
+/**
+ * Bytes covered by a MESSAGE-INTEGRITY or MESSAGE-INTEGRITY-SHA256 HMAC
+ * (RFC 8489 sections 14.5 and 14.6): the message up to the attribute, with the
+ * header length set as if that attribute were the last one.
+ * @param {Buffer} buf Encoded STUN message.
+ * @param {number} type Attribute type of the integrity attribute.
+ * @returns {Buffer|undefined} Undefined when the attribute is not present.
+ */
+function integrityInput(buf, type) {
+  const HEADER = 20;
+
+  for (let offset = HEADER; offset + 4 <= buf.length;) {
+    const length = buf.readUInt16BE(offset + 2);
+
+    if (buf.readUInt16BE(offset) === type) {
+      const input = Buffer.from(buf.subarray(0, offset));
+      input.writeUInt16BE(offset + 4 + length - HEADER, 2);
+      return input;
+    }
+
+    offset += 4 + length + ((4 - (length % 4)) % 4);
+  }
 }

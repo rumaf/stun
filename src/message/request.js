@@ -11,6 +11,7 @@ const {
 const StunMessage = require("./message");
 const constants = require("../lib/constants");
 const attributes = require("../lib/attributes");
+const { integrityInput } = require("../lib/util");
 const { StunMessagePacket, StunAttributePacket } = require("../lib/protocol");
 
 const {
@@ -18,9 +19,7 @@ const {
   messageType,
   kStunFingerprintXorValue,
   kStunFingerprintLength,
-  kStunMessageIntegrityLength,
   kStunMessageIntegritySha256Size,
-  kStunMessageIntegritySha256Length,
   kStunTransactionIdLength,
   kStunMessageIntegritySize,
 } = constants;
@@ -224,47 +223,46 @@ class StunRequest extends StunMessage {
    * @returns {boolean} The result of an operation.
    */
   addMessageIntegrity(key) {
-    if (!key) {
-      return false;
-    }
-
-    const attributeIntegrity = this.addAttribute(
+    return this.#addIntegrity(
       attributeType.MESSAGE_INTEGRITY,
       EMPTY_MESSAGE_INTEGRITY,
+      "sha1",
+      key,
     );
-    const message = this.toBuffer();
-
-    if (message.length === 0) {
-      return false;
-    }
-
-    const hmac = crypto.createHmac("sha1", key);
-    hmac.update(message.subarray(0, -kStunMessageIntegrityLength));
-
-    return attributeIntegrity.setValue(hmac.digest());
   }
 
   /**
    * Adds a MESSAGE-INTEGRITY-SHA256 attribute (RFC 8489).
-   * Must not be used together with MESSAGE-INTEGRITY in the same message.
+   * Add it after MESSAGE-INTEGRITY when sending both (RFC 8489 section 9.1.2)
+   * and before FINGERPRINT.
    * @param {string|Buffer} key HMAC key.
    * @returns {boolean} The result of an operation.
    */
   addMessageIntegritySha256(key) {
-    if (!key) return false;
-    if (this.hasAttribute(attributeType.MESSAGE_INTEGRITY)) return false;
-
-    const attributeIntegrity = this.addAttribute(
+    return this.#addIntegrity(
       attributeType.MESSAGE_INTEGRITY_SHA256,
       EMPTY_MESSAGE_INTEGRITY_SHA256,
+      "sha256",
+      key,
     );
-    const message = this.toBuffer();
+  }
 
-    if (message.length === 0) return false;
+  /**
+   * @param {number} type
+   * @param {Buffer} placeholder
+   * @param {string} algorithm
+   * @param {string|Buffer} key
+   * @returns {boolean}
+   */
+  #addIntegrity(type, placeholder, algorithm, key) {
+    if (!key) {
+      return false;
+    }
 
-    const hmac = crypto.createHmac("sha256", key);
-    hmac.update(message.subarray(0, -kStunMessageIntegritySha256Length));
-    return attributeIntegrity.setValue(hmac.digest());
+    const attribute = this.addAttribute(type, placeholder);
+    const input = integrityInput(this.toBuffer(), type);
+
+    return attribute.setValue(crypto.createHmac(algorithm, key).update(input).digest());
   }
 
   /**
