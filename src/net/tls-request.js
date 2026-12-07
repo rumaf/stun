@@ -1,6 +1,5 @@
 "use strict";
 
-const net = require("node:net");
 const tls = require("node:tls");
 const decode = require("../message/decode");
 
@@ -32,7 +31,7 @@ function tlsRequest(hostname, port, message, options = {}) {
         host: hostname,
         port,
         rejectUnauthorized,
-        servername: net.isIP(hostname) ? undefined : hostname,
+        servername: hostname,
         ca,
       },
       () => socket.write(message.toBuffer()),

@@ -63,3 +63,45 @@ test("should use provided message", async () => {
     server.close();
   }
 });
+
+test("retransmission schedule follows RFC 8489 section 6.2.1", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+
+  const socket = { on: mock.fn(), once: mock.fn(), removeListener: mock.fn() };
+  const server = new StunServer(socket);
+  server.send = mock.fn();
+
+  let outcome = "pending";
+  request("127.0.0.1:9", { server }).catch((error) => {
+    outcome = error.message;
+  });
+
+  // first transmission happens on the next tick
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(server.send.mock.callCount(), 1);
+
+  // 7 transmissions in total: t = 0, 500, 1500, 3500, 7500, 15500, 31500
+  let elapsed = 0;
+  for (const [at, sent] of [
+    [500, 2],
+    [1500, 3],
+    [3500, 4],
+    [7500, 5],
+    [15500, 6],
+    [31500, 7],
+  ]) {
+    t.mock.timers.tick(at - elapsed);
+    elapsed = at;
+    assert.equal(server.send.mock.callCount(), sent, `sends at ${at}ms`);
+  }
+
+  // final wait is Rm * RTO = 8000ms, so the transaction fails at 39500ms
+  t.mock.timers.tick(39499 - elapsed);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(outcome, "pending");
+
+  t.mock.timers.tick(1);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(outcome, "timeout");
+  assert.equal(server.send.mock.callCount(), 7);
+});

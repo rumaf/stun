@@ -1,5 +1,6 @@
 "use strict";
 
+const net = require("node:net");
 const debug = require("node:util").debuglog("stun");
 const StunServer = require("../net/dgram-server");
 const StunRequest = require("../message/request");
@@ -19,6 +20,9 @@ module.exports = { request };
  * @property {number} [maxTimeout] - Maximum RTO in ms (default Infinity).
  * @property {number} [retries] - Maximum retry count (default 6).
  */
+
+// RFC 8489 section 6.2.1: Rc = 7 transmissions (6 retries), Rm = 16.
+const kRm = 16;
 
 const defaultRetryOptions = {
   retries: 6,
@@ -46,6 +50,11 @@ async function request(url, options = {}) {
 
   // stuns: uses TLS-over-TCP (RFC 7064). Default port 5349.
   if (protocol === "stuns:") {
+    // RFC 8489 section 8: certificate checks need a name, reject IP literals.
+    if (net.isIP(hostname.replace(/^\[|\]$/g, ""))) {
+      throw new Error("stuns: requires a host name, not an IP address");
+    }
+
     const tlsPort = Number(port) || 5349;
     debug("start stuns: request to %s:%s", hostname, tlsPort);
     return tlsRequest(hostname, tlsPort, message, options);
@@ -156,7 +165,9 @@ function retry(fn, options, callback) {
       return;
     }
 
-    const rto = options.timeout * 2 ** (count - 1);
+    // After the last transmission wait Rm * RTO (RFC 8489 section 6.2.1).
+    const rto =
+      count > options.retries ? options.timeout * kRm : options.timeout * 2 ** (count - 1);
     const timeout = Math.min(rto, options.maxTimeout);
     debug("start timer %s (rto = %s)", timeout, rto);
 
