@@ -1,24 +1,55 @@
-# Change Log
+# Changelog
 
-All notable changes to the "stun" package will be documented in this file.
+All notable changes to the "stun" package are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-- Breaking: require node.js >= 22.2
-- dep: remove ip, is-stun, buffer-xor, minimist, debug, universalify, turbo-crc32
-- Debug logging now uses `NODE_DEBUG=stun` (was `DEBUG=stun:request`)
-- CLI: unknown flags are still ignored; `--port`/`-p` and `--help`/`-h` unchanged
-- test: replace jest with node:test
-- lint/format: replace eslint, prettier with oxlint, oxfmt
-- fix(cli): server used an unbound socket and never answered; reply now echoes the request transaction id
-- fix(error-code): decode `errorClass * 100 + code` (was `errorClass * (code + 100)`)
-- fix(response): `getFingerprint()` and `getPriority()` always returned undefined
-- fix(request): `addPriority` accepts uint32 (was int32); `addUsername` limit is 512 bytes, not 513 chars
-- fix(net/request): retry timeout `<<` overflowed for large timeouts, use `* 2 ** retries`
-- fix(validate): constant-time MESSAGE-INTEGRITY compare
-- fix(decode): reject messages shorter than 20 or longer than 65535 bytes
+## [4.0.0] - 2026-12-07
 
-## [3.0.00] - 2025-11-11
+### Added
+
+- RFC 8489 (STUN 2020) support:
+  - attributes `MESSAGE-INTEGRITY-SHA256`, `PASSWORD-ALGORITHM`, `PASSWORD-ALGORITHMS`, `USERHASH` and `ALTERNATE-DOMAIN`
+  - `StunRequest#addMessageIntegritySha256()`, `addUserhash()`, `addPasswordAlgorithm()`, `addPasswordAlgorithms()`, `addAlternateDomain()`
+  - `StunResponse#getMessageIntegritySha256()`, `getUserhash()`, `getPasswordAlgorithm()`, `getPasswordAlgorithms()`, `getAlternateDomain()`
+  - `validateMessageIntegritySha256()`
+  - constants `STUN_ATTR_*` for the new attributes and `STUN_PASSWORD_ALGORITHM_MD5` / `STUN_PASSWORD_ALGORITHM_SHA_256`
+- RFC 7064 `stuns:` URIs: `request("stuns://host")` uses TLS over TCP, default port 5349. Options `rejectUnauthorized` and `ca`.
+- Tests for the CLI server, TLS requests and every RFC 8489 attribute.
+- `release.yml` workflow publishing to npm with provenance.
+
+### Changed
+
+- **Breaking:** requires Node.js >= 22.2.
+- **Breaking:** `request()` returns a promise only. Callbacks are no longer supported.
+- **Breaking:** debug logging uses `NODE_DEBUG=stun` (was `DEBUG=stun:request`).
+- **Breaking:** `addUsername()` limit is 512 bytes (was 513 characters); `addPriority()` takes an unsigned 32-bit integer.
+- IPv6 addresses are formatted per RFC 5952 (longest zero run is compressed).
+- Internal state uses private class fields instead of `Symbol` keys. `StunMessage` exposes package-internal `_type`, `_transactionId`, `_cookie` and `_attributes` accessors.
+- Tests run on `node:test` and no longer need internet access.
+- Linting and formatting use oxlint and oxfmt.
+- CI: current action versions, `npm ci`, npm cache, Ubuntu/Windows/macOS on all LTS versions, native lcov coverage, least-privilege permissions.
+- Built-in modules are required with the `node:` prefix.
+- Only `src/` and `CHANGELOG.md` are published to npm.
+
+### Removed
+
+- Dependencies `ip`, `is-stun`, `buffer-xor`, `minimist`, `debug`, `universalify` and `turbo-crc32` (now `node:util`, `node:zlib` and small inline helpers). Runtime dependencies are `binary-data` and `ip2buf`.
+- Development dependencies `jest`, `eslint`, `prettier` and `eslint-plugin-prettier`.
+
+### Fixed
+
+- CLI: the server listened on an unbound socket and never answered; replies now carry the request transaction id.
+- Error codes were decoded as `errorClass * (code + 100)`; now `errorClass * 100 + code`.
+- `StunResponse#getFingerprint()` and `getPriority()` always returned `undefined`.
+- Retry timeout overflowed for large values (`<<`); now `timeout * 2 ** retries`.
+- `MESSAGE-INTEGRITY` is compared in constant time.
+- `decode()` rejects messages shorter than 20 or longer than 65535 bytes.
+
+## [3.0.0] - 2025-11-11
 
 - dep(eslint): update to 9.39.1
 - dep(jest): update to 30.2.0
@@ -49,3 +80,6 @@ All notable changes to the "stun" package will be documented in this file.
 - `StunMessage` class was replaced by `StunRequest` and `StunResponse`. They represent outgoing and incoming messages. The main difference is that you cannot change incoming message.
 - Added simple CLI, use `npx stun` or `npx stun -p 3478`.
 - Another incompatible API changes.
+
+[Unreleased]: https://github.com/rumaf/stun/compare/v4.0.0...HEAD
+[4.0.0]: https://github.com/rumaf/stun/releases/tag/v4.0.0

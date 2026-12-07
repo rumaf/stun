@@ -14,6 +14,10 @@
     "cover:lcov": "node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=lcov.info \"test/**/*.js\""
   },
   "bin": "./src/cli.js",
+  "files": [
+    "src",
+    "CHANGELOG.md"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/rumaf/stun.git"

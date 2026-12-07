@@ -86,34 +86,14 @@ class StunRequest extends StunMessage {
    * @returns {boolean} The result of an operation.
    */
   removeAttribute(type) {
-    /** @type {StunAttribute[]} */
-    const attribute_ = this._attributes;
+    const index = this._attributes.findIndex((attribute) => attribute.type === type);
 
-    const index = attribute_.findIndex((attribute) => attribute.type === type);
-
-    switch (index) {
-      case -1:
-        return undefined;
-      case 0:
-        return attribute_.shift();
-      case attribute_.length - 1:
-        return attribute_.pop();
-      default:
-        break;
+    if (index === -1) {
+      return undefined;
     }
 
-    const next = Array.from({ length: attribute_.length - 1 });
-    const attribute = attribute_[index];
-
-    for (let j = 0, offset = 0; j < next.length; ++j) {
-      if (index === j) {
-        offset = 1;
-      }
-
-      next[j] = attribute_[j + offset];
-    }
-
-    this._attributes = next;
+    const attribute = this._attributes[index];
+    this._attributes = this._attributes.toSpliced(index, 1);
     return attribute;
   }
 
@@ -260,7 +240,7 @@ class StunRequest extends StunMessage {
     }
 
     const hmac = crypto.createHmac("sha1", key);
-    hmac.update(message.slice(0, -kStunMessageIntegrityLength));
+    hmac.update(message.subarray(0, -kStunMessageIntegrityLength));
 
     return attributeIntegrity.setValue(hmac.digest());
   }
@@ -351,7 +331,7 @@ class StunRequest extends StunMessage {
       return false;
     }
 
-    const crc32buf = message.slice(0, -kStunFingerprintLength);
+    const crc32buf = message.subarray(0, -kStunFingerprintLength);
     return attributeFingerprint.setValue(toUInt32(crc32(crc32buf) ^ kStunFingerprintXorValue));
   }
 
