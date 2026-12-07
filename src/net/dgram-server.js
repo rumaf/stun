@@ -43,7 +43,6 @@ export default class StunServer extends Emitter {
   }
 
   /**
-   * @private
    * @returns {boolean}
    */
   get #closed() {
@@ -83,7 +82,6 @@ export default class StunServer extends Emitter {
   }
 
   /**
-   * @private
    * @param {Buffer} message
    * @param {Object} rinfo
    */
