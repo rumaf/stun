@@ -57,9 +57,9 @@
     "node": ">=22.12"
   },
   "devDependencies": {
-    "@types/node": "22.20.7",
+    "@types/node": "26.6.11",
     "oxfmt": "0.82.0",
     "oxlint": "1.97.0",
-    "typescript": "5.9.3"
+    "typescript": "7.0.2"
   }
 }
