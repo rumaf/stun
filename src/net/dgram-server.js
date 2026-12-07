@@ -1,7 +1,6 @@
 'use strict';
 
 const Emitter = require('events');
-const isStun = require('is-stun');
 const StunRequest = require('../message/request');
 const decode = require('../message/decode');
 const constants = require('../lib/constants');
@@ -96,7 +95,8 @@ module.exports = class StunServer extends Emitter {
    * @param {Object} rinfo
    */
   [kOnMessage](message, rinfo) {
-    if (!isStun(message)) {
+    // First two bits of a STUN message are always zero (RFC 5389 section 6).
+    if (message.length === 0 || message[0] > 3) {
       return;
     }
 

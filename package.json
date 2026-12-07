@@ -40,7 +40,6 @@
     "buffer-xor": "^2.0.2",
     "debug": "^4.4.3",
     "ip2buf": "^2.0.0",
-    "is-stun": "^2.0.0",
     "minimist": "^1.2.8",
     "turbo-crc32": "^1.0.1",
     "universalify": "^2.0.1"
