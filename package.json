@@ -8,9 +8,10 @@
     "lint-fix": "oxlint --fix .",
     "fmt": "oxfmt src test examples",
     "fmt-check": "oxfmt --check src test examples",
+    "check": "npm run lint && npm run fmt-check",
+    "test": "node --test \"test/**/*.js\"",
     "cover": "node --test --experimental-test-coverage \"test/**/*.js\"",
-    "test": "npm run lint && npm run fmt-check && node --test \"test/**/*.js\"",
-    "test-ci": "npm run lint && npm run fmt-check && npm run cover"
+    "cover:lcov": "node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=lcov.info \"test/**/*.js\""
   },
   "bin": "./src/cli.js",
   "repository": {
