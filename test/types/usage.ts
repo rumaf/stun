@@ -1,5 +1,13 @@
 // Compile-time check of the published typings; run with `npm run test:types`.
-import { request, createMessage, decode, constants, StunRequest, StunResponse, StunError } from "stun";
+import {
+  request,
+  createMessage,
+  decode,
+  constants,
+  StunRequest,
+  StunResponse,
+  StunError,
+} from "stun";
 
 async function main() {
   const res: StunResponse = await request("stun.l.google.com:19302", { timeout: 300, retries: 2 });
