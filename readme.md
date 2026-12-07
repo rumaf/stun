@@ -351,7 +351,7 @@ stunMsg.addAttribute(
 
 Adds a `MAPPED-ADDRESS` attribute to the message.
 
-See [RFC5389](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.1)
+See [RFC8489](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.1)
 
 <a name="class-stun-message-add-alternate-server" />
 
@@ -359,7 +359,7 @@ See [RFC5389](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.1)
 
 Adds a `ALTERNATE-SERVER` attribute to the message.
 
-See [RFC5389](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.15)
+See [RFC8489](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.15)
 
 <a name="class-stun-message-add-xor-address" />
 
@@ -367,7 +367,7 @@ See [RFC5389](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.15)
 
 Adds a `XOR-MAPPED-ADDRESS` attribute to the message.
 
-See [RFC5389](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.2)
+See [RFC8489](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.2)
 
 <a name="class-stun-message-add-username" />
 
@@ -375,7 +375,7 @@ See [RFC5389](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.2)
 
 Adds a `USERNAME` attribute to the message.
 
-See [RFC5389](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.3)
+See [RFC8489](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.3)
 
 <a name="class-stun-message-add-realm" />
 
@@ -383,7 +383,7 @@ See [RFC5389](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.3)
 
 Adds a `REALM` attribute to the message.
 
-See [RFC5389](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.9)
+See [RFC8489](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.9)
 
 <a name="class-stun-message-add-nonce" />
 
@@ -391,7 +391,7 @@ See [RFC5389](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.9)
 
 Adds a `NONCE` attribute to the message.
 
-See [RFC5389](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.10)
+See [RFC8489](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.10)
 
 <a name="class-stun-message-add-software" />
 
@@ -399,7 +399,7 @@ See [RFC5389](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.10)
 
 Adds a `SOFTWARE` attribute to the message.
 
-See [RFC5389](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.14)
+See [RFC8489](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.14)
 
 <a name="class-stun-message-add-unknown-attributes" />
 
@@ -407,7 +407,7 @@ See [RFC5389](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.14)
 
 Adds a `UNKNOWN-ATTRIBUTES` attribute to the message.
 
-See [RFC5389](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.13)
+See [RFC8489](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.13)
 
 <a name="class-stun-message-add-error" />
 
@@ -415,7 +415,7 @@ See [RFC5389](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.13)
 
 Adds a `ERROR-CODE` attribute to the message.
 
-See [RFC5389](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.8)
+See [RFC8489](https://www.rfc-editor.org/rfc/rfc8489.html#section-14.8)
 
 <a name="class-stun-message-add-priority" />
 
