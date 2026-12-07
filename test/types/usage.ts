@@ -23,7 +23,10 @@ async function main() {
   msg.addPasswordAlgorithms([{ algorithm: 2 }]);
 
   const decoded: StunResponse = decode(msg.toBuffer());
-  console.log(decoded.getUserhash(), decoded.getPasswordAlgorithms());
+  const userhash: Buffer | undefined = decoded.getUserhash();
+  const algorithms: Array<{ algorithm: number; params: Buffer }> | undefined =
+    decoded.getPasswordAlgorithms();
+  void [userhash, algorithms];
 }
 
 main().catch((e: StunError) => console.error(e));
