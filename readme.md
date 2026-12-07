@@ -758,9 +758,9 @@ See above.
 
 Pull requests are squash-merged, and the PR title becomes the commit message. It must follow [Conventional Commits](https://www.conventionalcommits.org/): `feat: ...` (minor), `fix: ...` (patch), `feat!: ...` or a `BREAKING CHANGE:` footer (major). A bot checks the title.
 
-Releases are automated. [release-please](https://github.com/googleapis/release-please) keeps a release PR open that bumps the version and writes `CHANGELOG.md`. Merging it tags the release, creates the GitHub release and publishes to npm. Do not edit the changelog or the version by hand.
+Releases are automated. [release-please](https://github.com/googleapis/release-please) keeps a release PR open that bumps the version and writes `CHANGELOG.md`. Merging it tags the release and creates the GitHub release. Publishing to npm is currently disabled in `release.yml`. Do not edit the changelog or the version by hand.
 
-One-time setup for maintainers: allow GitHub Actions to create pull requests (repository Settings, Actions, General), and register `release.yml` as a trusted publisher for the package on npmjs.com.
+One-time setup for maintainers: allow GitHub Actions to create pull requests (repository Settings, Actions, General). To enable npm publishing, uncomment the `publish` job in `release.yml` and register it as a trusted publisher for the package on npmjs.com.
 
 ## License
 
