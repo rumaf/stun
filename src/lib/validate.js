@@ -31,7 +31,7 @@ function validateFingerprint(message) {
     return false;
   }
 
-  const crc32buf = encode(message).slice(0, -kStunFingerprintLength);
+  const crc32buf = encode(message).subarray(0, -kStunFingerprintLength);
   const currentCRC32 = fingerprintAttribute.value;
 
   return toUInt32(crc32(crc32buf) ^ kStunFingerprintXorValue) === currentCRC32;
@@ -62,7 +62,7 @@ function validateMessageIntegrity(message, password) {
 
   offsetEnd += kStunMessageIntegrityLength;
 
-  const buf = encode(message).slice(0, -offsetEnd);
+  const buf = Buffer.from(encode(message).subarray(0, -offsetEnd));
 
   // Remove length of FINGERPRINT attribute from message size.
   if (isFingerprintExist) {
@@ -73,5 +73,8 @@ function validateMessageIntegrity(message, password) {
   const hmac = crypto.createHmac("sha1", password);
   hmac.update(buf);
 
-  return hmac.digest().equals(messageIntegrityAttribute.value);
+  const expected = hmac.digest();
+  const actual = messageIntegrityAttribute.value;
+
+  return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
 }

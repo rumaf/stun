@@ -28,3 +28,9 @@ test("should decode", () => {
     address: "192.168.1.35",
   });
 });
+
+test("decode rejects invalid message length", () => {
+  assert.throws(() => decode(Buffer.alloc(19)), RangeError);
+  assert.throws(() => decode(Buffer.alloc(0)), RangeError);
+  assert.throws(() => decode(Buffer.alloc(65536)), RangeError);
+});

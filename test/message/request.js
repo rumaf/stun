@@ -4,6 +4,7 @@ const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
 const constants = require("../../src/lib/constants");
 const StunAttribute = require("../../src/attributes/stun-attribute");
+const decode = require("../../src/message/decode");
 const StunRequest = require("../../src/message/request");
 
 const { attributeValueType, attributeType, messageType, errorReason } = constants;
@@ -405,4 +406,31 @@ test("add ICE-CONTROLLING", () => {
     () => message.addIceControlling(tiebreaker),
     /should present in a Binding request/i,
   );
+});
+
+test("response getFingerprint and getPriority", () => {
+  const message = new StunRequest();
+  message.setType(messageType.BINDING_REQUEST);
+  message.addPriority(0xffffffff);
+  message.addFingerprint();
+
+  const response = decode(message.toBuffer());
+  assert.equal(response.getPriority(), 0xffffffff);
+  assert.equal(typeof response.getFingerprint(), "number");
+});
+
+test("addPriority accepts uint32 only", () => {
+  const message = new StunRequest();
+  assert.doesNotThrow(() => message.addPriority(0));
+  assert.doesNotThrow(() => message.addPriority(0xffffffff));
+  assert.throws(() => message.addPriority(-1), /32-bit integer/i);
+  assert.throws(() => message.addPriority(0x100000000), /32-bit integer/i);
+});
+
+test("addUsername limit is 512 bytes", () => {
+  const message = new StunRequest();
+  assert.doesNotThrow(() => message.addUsername("a".repeat(512)));
+  assert.throws(() => message.addUsername("a".repeat(513)), /less than 513 bytes/i);
+  // 257 two-byte chars = 514 bytes
+  assert.throws(() => message.addUsername("é".repeat(257)), /less than 513 bytes/i);
 });

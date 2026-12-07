@@ -40,3 +40,11 @@ test("decode", () => {
     reason,
   });
 });
+
+test("decode error codes with a non-zero code part", () => {
+  for (const errorCode of [300, 401, 404, 438, 500, 699]) {
+    const encoded = new StunErrorCodeAttribute(type, errorCode, "x").toBuffer();
+    const decoded = StunErrorCodeAttribute.from(type, encoded);
+    assert.equal(decoded.code, errorCode);
+  }
+});

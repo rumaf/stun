@@ -10,6 +10,13 @@ All notable changes to the "stun" package will be documented in this file.
 - CLI: unknown flags are still ignored; `--port`/`-p` and `--help`/`-h` unchanged
 - test: replace jest with node:test
 - lint/format: replace eslint, prettier with oxlint, oxfmt
+- fix(cli): server used an unbound socket and never answered; reply now echoes the request transaction id
+- fix(error-code): decode `errorClass * 100 + code` (was `errorClass * (code + 100)`)
+- fix(response): `getFingerprint()` and `getPriority()` always returned undefined
+- fix(request): `addPriority` accepts uint32 (was int32); `addUsername` limit is 512 bytes, not 513 chars
+- fix(net/request): retry timeout `<<` overflowed for large timeouts, use `* 2 ** retries`
+- fix(validate): constant-time MESSAGE-INTEGRITY compare
+- fix(decode): reject messages shorter than 20 or longer than 65535 bytes
 
 ## [3.0.00] - 2025-11-11
 
