@@ -20,7 +20,6 @@
     "check": "npm run lint && npm run fmt-check",
     "test": "node --test \"test/**/*.js\"",
     "cover": "node --test --experimental-test-coverage \"test/**/*.js\"",
-    "cover:lcov": "node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=lcov.info \"test/**/*.js\"",
     "test:online": "STUN_ONLINE=1 node --test test/online.js",
     "build:types": "tsc -p .",
     "test:types": "npm run build:types && tsc -p test/types",
