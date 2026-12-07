@@ -1,19 +1,48 @@
 name: Release
 
-# Push a tag like v4.0.0 (it must match package.json) to publish.
+# Conventional commits on master drive everything:
+#   1. release-please keeps a "release PR" open that bumps package.json and
+#      prepends the generated entry to CHANGELOG.md.
+#   2. Merging that PR tags the release and creates the GitHub release.
+#   3. The publish job then publishes to npm through trusted publishing (OIDC).
 #
-# Publishing uses npm trusted publishing (OIDC), so no token is stored in GitHub.
-# One-time setup on npmjs.com: package settings, Trusted Publisher, GitHub Actions,
-# repository rumaf/stun, workflow filename release.yml.
+# One-time setup:
+#   - repo Settings > Actions > General: allow Actions to create pull requests
+#   - npmjs.com > package settings > Trusted Publisher: GitHub Actions,
+#     repository rumaf/stun, workflow filename release.yml
 on:
   push:
-    tags: ["v*"]
+    branches: [master]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+          # PRs opened with the default token do not trigger CI. To run CI on the
+          # release PR, add a fine-grained PAT as the RELEASE_PLEASE_TOKEN secret.
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+
   publish:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -21,38 +50,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24 # ships npm >= 11.5.1, required for trusted publishing
           registry-url: https://registry.npmjs.org
           cache: npm
-      - name: Tag must match package.json
-        run: test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
       - run: npm ci
       - run: npm run check
       - run: npm test
       - run: npm run test:types
       - run: npm publish --access public
-
-  github-release:
-    needs: publish
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Release notes from CHANGELOG.md
-        run: |
-          awk -v v="${GITHUB_REF_NAME#v}" '
-            index($0, "## [" v "]") == 1 { found = 1; next }
-            /^## \[/ { found = 0 }
-            found
-          ' CHANGELOG.md > notes.md
-          test -s notes.md
-      - name: Create GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag

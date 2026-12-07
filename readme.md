@@ -755,6 +755,12 @@ This class represent protocol level errors, for messages with class type `ERROR`
 
 See above.
 
+## Contributing
+
+Pull requests are squash-merged, and the PR title becomes the commit message. It must follow [Conventional Commits](https://www.conventionalcommits.org/): `feat: ...` (minor), `fix: ...` (patch), `feat!: ...` or a `BREAKING CHANGE:` footer (major). A bot checks the title.
+
+Releases are automated. [release-please](https://github.com/googleapis/release-please) keeps a release PR open that bumps the version and writes `CHANGELOG.md`. Merging it tags the release, creates the GitHub release and publishes to npm. Do not edit the changelog or the version by hand.
+
 ## License
 
 MIT, 2017-2025 (c) Dmitriy Tsvettsikh
