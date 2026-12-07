@@ -1,7 +1,6 @@
 'use strict';
 
-const debug = require('debug')('stun:request');
-const { fromCallback } = require('universalify');
+const debug = require('util').debuglog('stun');
 const StunServer = require('../net/dgram-server');
 const StunRequest = require('../message/request');
 const { messageType, eventNames } = require('../lib/constants');
@@ -11,6 +10,24 @@ const { createMessage } = require('../lib/create-message');
 module.exports = {
   request: fromCallback(request),
 };
+
+/**
+ * Make a callback-last function also return a promise when no callback is given.
+ * @param {Function} fn
+ * @returns {Function}
+ */
+function fromCallback(fn) {
+  return function (...args) {
+    if (typeof args.at(-1) === 'function') {
+      return fn.apply(this, args);
+    }
+
+    return new Promise((resolve, reject) => {
+      args.push((err, res) => (err == null ? resolve(res) : reject(err)));
+      fn.apply(this, args);
+    });
+  };
+}
 
 /**
  * @typedef {Object} RequestOptions

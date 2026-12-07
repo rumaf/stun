@@ -3,14 +3,16 @@
 'use strict';
 
 const dgram = require('dgram');
-const minimist = require('minimist');
+const { parseArgs } = require('util');
 const stun = require('.');
 const { version } = require('../package');
 
-const options = minimist(process.argv.slice(2), {
-  string: ['port'],
-  boolean: ['help'],
-  alias: { port: ['p'], help: ['h'] },
+const { values: options } = parseArgs({
+  strict: false, // ignore unknown flags, like minimist did
+  options: {
+    port: { type: 'string', short: 'p' },
+    help: { type: 'boolean', short: 'h' },
+  },
 });
 
 if (options.help) {
