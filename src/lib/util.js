@@ -2,6 +2,7 @@
 
 module.exports = {
   createMessageType,
+  ntop,
 };
 
 /**
@@ -60,4 +61,48 @@ function createMessageType(method, clas) {
  */
 function isNumber(m) {
   return Number.isSafeInteger(m) && !Number.isNaN(m);
+}
+
+/**
+ * Convert a 4 or 16 byte buffer to its text form.
+ * IPv6 output is compressed per RFC 5952 (longest zero run, first on tie).
+ * @param {Buffer} buf
+ * @returns {string}
+ */
+function ntop(buf) {
+  if (buf.length === 4) {
+    return buf.join('.');
+  }
+
+  if (buf.length !== 16) {
+    throw new TypeError('Expected 4 or 16 byte buffer.');
+  }
+
+  const groups = [];
+  for (let i = 0; i < 16; i += 2) {
+    groups.push(buf.readUInt16BE(i).toString(16));
+  }
+
+  let start = -1;
+  let length = 0;
+  for (let i = 0; i < 8; ) {
+    if (groups[i] !== '0') {
+      i++;
+      continue;
+    }
+
+    let j = i;
+    while (j < 8 && groups[j] === '0') j++;
+    if (j - i > length) {
+      start = i;
+      length = j - i;
+    }
+    i = j;
+  }
+
+  if (length < 2) {
+    return groups.join(':');
+  }
+
+  return `${groups.slice(0, start).join(':')}::${groups.slice(start + length).join(':')}`;
 }

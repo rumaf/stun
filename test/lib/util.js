@@ -1,6 +1,6 @@
 'use strict';
 
-const { createMessageType } = require('lib/util');
+const { createMessageType, ntop } = require('lib/util');
 const { classType, methods } = require('lib/constants');
 
 test('createMessageType', () => {
@@ -20,4 +20,18 @@ test('createMessageType', () => {
 
   // Bits 7 - 11.
   expect(createMessageType(0x02ff, classType.ERROR)).toBe(0b101111111111);
+});
+
+test('ntop', () => {
+  const v6 = (a) => Buffer.from(a.map((n) => [n >> 8, n & 0xff]).flat());
+
+  expect(ntop(Buffer.from([127, 0, 0, 1]))).toBe('127.0.0.1');
+  expect(ntop(v6([0x2001, 0xdb8, 0, 0, 0, 0, 0, 1]))).toBe('2001:db8::1');
+  expect(ntop(v6([0, 0, 0, 0, 0, 0, 0, 1]))).toBe('::1');
+  expect(ntop(v6([0, 0, 0, 0, 0, 0, 0, 0]))).toBe('::');
+  expect(ntop(v6([1, 0, 0, 0, 0, 0, 0, 0]))).toBe('1::');
+  expect(ntop(v6([1, 0, 2, 0, 0, 3, 0, 4]))).toBe('1:0:2::3:0:4');
+  expect(ntop(v6([1, 0, 2, 3, 4, 5, 6, 7]))).toBe('1:0:2:3:4:5:6:7');
+  expect(ntop(v6([0, 0, 0, 0, 0, 0xffff, 0x7f00, 1]))).toBe('::ffff:7f00:1');
+  expect(() => ntop(Buffer.alloc(5))).toThrow(TypeError);
 });

@@ -1,9 +1,9 @@
 'use strict';
 
 const net = require('net');
-const ip = require('ip');
 const xor = require('buffer-xor');
 const { pton4, pton6 } = require('ip2buf');
+const { ntop } = require('../lib/util');
 const constants = require('../lib/constants');
 const StunAddressAttribute = require('./stun-address-attribute');
 
@@ -36,7 +36,7 @@ module.exports = class StunXorAddressAttribute extends StunAddressAttribute {
     const packet = StunAddressAttribute.decode(message);
 
     const port = xorPort(packet.port);
-    const address = xorIP(ip.toString(packet.address), owner);
+    const address = xorIP(ntop(packet.address), owner);
 
     const attribute = new StunXorAddressAttribute(type, address, port);
 
@@ -104,7 +104,7 @@ function xorIP(address, owner) {
     throw new Error(`Invalid ip address: ${address}`);
   }
 
-  return ip.toString(xored);
+  return ntop(xored);
 }
 
 /**
