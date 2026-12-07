@@ -9,10 +9,9 @@ import {
   StunError,
 } from "stun";
 
-async function main() {
+export async function typecheck(): Promise<void> {
   const res: StunResponse = await request("stun.l.google.com:19302", { timeout: 300, retries: 2 });
-  const addr = res.getXorAddress();
-  console.log(addr?.address, addr?.port);
+  const addr: { address: string; port: number } | undefined = res.getXorAddress();
 
   await request("stuns://example.org", { rejectUnauthorized: false, ca: "pem" });
 
@@ -26,10 +25,10 @@ async function main() {
   const userhash: Buffer | undefined = decoded.getUserhash();
   const algorithms: Array<{ algorithm: number; params: Buffer }> | undefined =
     decoded.getPasswordAlgorithms();
-  void [userhash, algorithms];
-}
+  const failure: StunError | undefined = undefined;
 
-main().catch((e: StunError) => console.error(e));
+  void [addr, userhash, algorithms, failure];
+}
 
 // @ts-expect-error timeout must be a number
 request("x", { timeout: "fast" });
