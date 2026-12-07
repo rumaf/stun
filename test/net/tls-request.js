@@ -1,6 +1,8 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import tls from "node:tls";
 import { request } from "../../src/net/request.js";
@@ -9,14 +11,61 @@ import StunResponse from "../../src/message/response.js";
 import { createMessage } from "../../src/lib/create-message.js";
 import { messageType } from "../../src/lib/constants.js";
 
-const key = fs.readFileSync(path.join(import.meta.dirname, "../fixtures/key.pem"));
-const cert = fs.readFileSync(path.join(import.meta.dirname, "../fixtures/cert.pem"));
+const OPENSSL_CONFIG = `[req]
+distinguished_name = dn
+x509_extensions = ext
+prompt = no
+[dn]
+CN = localhost
+[ext]
+subjectAltName = DNS:localhost,IP:127.0.0.1
+`;
 
+function opensslAvailable() {
+  try {
+    execFileSync("openssl", ["version"], { stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const skip = opensslAvailable() ? false : "the openssl CLI is not available";
+
+let directory;
+let key;
+let cert;
 let server;
 let port;
 let mode = "ok";
 
 before(async () => {
+  if (skip) return;
+
+  directory = fs.mkdtempSync(path.join(os.tmpdir(), "stun-tls-"));
+  const config = path.join(directory, "openssl.cnf");
+  fs.writeFileSync(config, OPENSSL_CONFIG);
+  const args = [
+    "req",
+    "-x509",
+    "-newkey",
+    "ec",
+    "-pkeyopt",
+    "ec_paramgen_curve:prime256v1",
+    "-nodes",
+    "-keyout",
+    path.join(directory, "key.pem"),
+    "-out",
+    path.join(directory, "cert.pem"),
+    "-days",
+    "2",
+    "-config",
+    config,
+  ];
+  execFileSync("openssl", args, { stdio: "ignore" });
+  key = fs.readFileSync(path.join(directory, "key.pem"));
+  cert = fs.readFileSync(path.join(directory, "cert.pem"));
+
   server = tls.createServer({ key, cert }, (socket) => {
     socket.on("data", (data) => {
       if (mode === "silent") return;
@@ -42,9 +91,12 @@ before(async () => {
   port = server.address().port;
 });
 
-after(() => server.close());
+after(() => {
+  server?.close();
+  if (directory) fs.rmSync(directory, { recursive: true, force: true });
+});
 
-test("stuns: resolves over TLS", async () => {
+test("stuns: resolves over TLS", { skip }, async () => {
   mode = "ok";
   const res = await request(`stuns://localhost:${port}`, { ca: cert });
 
@@ -52,23 +104,23 @@ test("stuns: resolves over TLS", async () => {
   assert.deepEqual(res.getXorAddress(), { address: "203.0.113.7", family: "IPv4", port: 4242 });
 });
 
-test("stuns: rejects an untrusted certificate by default", async () => {
+test("stuns: rejects an untrusted certificate by default", { skip }, async () => {
   mode = "ok";
   await assert.rejects(request(`stuns://localhost:${port}`), /self.signed|unable to verify/i);
 });
 
-test("stuns: rejectUnauthorized false accepts it", async () => {
+test("stuns: rejectUnauthorized false accepts it", { skip }, async () => {
   mode = "ok";
   const res = await request(`stuns://localhost:${port}`, { rejectUnauthorized: false });
   assert.ok(res instanceof StunResponse);
 });
 
-test("stuns: rejects a mismatched transaction id", async () => {
+test("stuns: rejects a mismatched transaction id", { skip }, async () => {
   mode = "wrong-id";
   await assert.rejects(request(`stuns://localhost:${port}`, { ca: cert }), /transaction id/);
 });
 
-test("stuns: times out", async () => {
+test("stuns: times out", { skip }, async () => {
   mode = "silent";
   await assert.rejects(request(`stuns://localhost:${port}`, { ca: cert, timeout: 200 }), /timeout/);
 });
@@ -82,13 +134,13 @@ test("stuns: rejects IP literals (RFC 8489 section 8)", async () => {
   await assert.rejects(request("stuns://[::1]:5349"), /host name/);
 });
 
-test("stuns: reassembles a response split inside the header", async () => {
+test("stuns: reassembles a response split inside the header", { skip }, async () => {
   mode = "split-header";
   const res = await request(`stuns://localhost:${port}`, { ca: cert });
   assert.equal(res.getXorAddress().address, "203.0.113.7");
 });
 
-test("stuns: reassembles a response split between header and body", async () => {
+test("stuns: reassembles a response split between header and body", { skip }, async () => {
   mode = "split-body";
   const res = await request(`stuns://localhost:${port}`, { ca: cert });
   assert.equal(res.getXorAddress().port, 4242);
