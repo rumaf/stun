@@ -1,10 +1,13 @@
 'use strict';
 
+const { test, mock } = require('node:test');
+const assert = require('node:assert/strict');
+const { isDeepStrictEqual } = require('node:util');
 const Emitter = require('events');
-const Server = require('net/dgram-server');
-const { StunMessageError, StunResponseError } = require('lib/errors');
-const { messageType } = require('lib/constants');
-const { createMessage } = require('lib/create-message');
+const Server = require('../../src/net/dgram-server');
+const { StunMessageError, StunResponseError } = require('../../src/lib/errors');
+const { messageType } = require('../../src/lib/constants');
+const { createMessage } = require('../../src/lib/create-message');
 
 /**
  * Create fake udp socket.
@@ -21,16 +24,16 @@ test('do not throw exception on invalid message', () => {
   const server = new Server(socket());
   const message = Buffer.from([2, 0xff]);
 
-  server.emit = jest.fn();
+  server.emit = mock.fn();
 
   server.process(message, {});
 
-  expect(server.emit).toHaveBeenLastCalledWith('error', new StunMessageError(message, {}));
+  assert.deepEqual(server.emit.mock.calls.at(-1).arguments, ['error', new StunMessageError(message, {})]);
 });
 
 test('emit StunResponseError for an error messages', () => {
   const server = new Server(socket());
-  server.emit = jest.fn();
+  server.emit = mock.fn();
 
   const message = createMessage();
 
@@ -39,49 +42,52 @@ test('emit StunResponseError for an error messages', () => {
 
   server.process(message.toBuffer(), {});
 
-  expect(server.emit).toHaveBeenLastCalledWith('error', new StunResponseError(message, {}));
+  const [event, error] = server.emit.mock.calls.at(-1).arguments;
+  assert.equal(event, 'error');
+  assert.ok(error instanceof StunResponseError);
+  assert.equal(error.message, new StunResponseError(message, {}).message);
 });
 
 test('should listen', () => {
   const sock = socket();
-  sock.bind = jest.fn();
+  sock.bind = mock.fn();
 
   const server = new Server(sock);
-  server.once = jest.fn();
+  server.once = mock.fn();
 
   server.listen(123);
-  expect(sock.bind).toHaveBeenCalledWith(123, undefined);
+  assert.ok(sock.bind.mock.calls.some((c) => isDeepStrictEqual(c.arguments, [123, undefined])));
 
   server.listen(123, 'localhost');
-  expect(sock.bind).toHaveBeenCalledWith(123, 'localhost');
+  assert.ok(sock.bind.mock.calls.some((c) => isDeepStrictEqual(c.arguments, [123, 'localhost'])));
 
-  const callback = jest.fn();
+  const callback = mock.fn();
   server.listen(123, 'localhost', callback);
-  expect(sock.bind).toHaveBeenCalledWith(123, 'localhost');
-  expect(server.once).toHaveBeenLastCalledWith('listening', callback);
+  assert.ok(sock.bind.mock.calls.some((c) => isDeepStrictEqual(c.arguments, [123, 'localhost'])));
+  assert.deepEqual(server.once.mock.calls.at(-1).arguments, ['listening', callback]);
 });
 
 test('should call callbacks for `listening`', () => {
   const sock = socket();
-  sock.bind = jest.fn();
+  sock.bind = mock.fn();
 
   const server = new Server(sock);
 
-  const callback = jest.fn();
+  const callback = mock.fn();
   server.listen(123, 'localhost', callback);
 
   server.emit('listening');
-  expect(callback).toHaveBeenCalledTimes(1);
+  assert.equal(callback.mock.callCount(), 1);
 });
 
 test('should emit `listening` event', () => {
   const sock = new Emitter();
   const server = new Server(sock);
-  server.emit = jest.fn();
+  server.emit = mock.fn();
 
   sock.emit('listening');
-  expect(server.emit).toHaveBeenCalledWith('listening');
+  assert.ok(server.emit.mock.calls.some((c) => isDeepStrictEqual(c.arguments, ['listening'])));
 
   sock.emit('listening');
-  expect(server.emit).toHaveBeenCalledTimes(1);
+  assert.equal(server.emit.mock.callCount(), 1);
 });

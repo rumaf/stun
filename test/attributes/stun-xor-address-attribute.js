@@ -1,7 +1,9 @@
 'use strict';
 
-const StunXorAddressAttribute = require('attributes/stun-xor-address-attribute');
-const constants = require('lib/constants');
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const StunXorAddressAttribute = require('../../src/attributes/stun-xor-address-attribute');
+const constants = require('../../src/lib/constants');
 
 const type = constants.attributeType.XOR_MAPPED_ADDRESS;
 
@@ -14,14 +16,14 @@ test('encode ipv4', () => {
 
   attribute.setOwner(owner);
 
-  expect(attribute.value).toEqual({
+  assert.deepEqual(attribute.value, {
     address: '192.168.1.35',
     port: 63524,
     family: 'IPv4',
   });
 
   const expectedBuffer = Buffer.from('0001d936e1baa561', 'hex');
-  expect(attribute.toBuffer()).toEqual(expectedBuffer);
+  assert.deepEqual(attribute.toBuffer(), expectedBuffer);
 });
 
 test('encode ipv6', () => {
@@ -33,7 +35,7 @@ test('encode ipv6', () => {
 
   attribute.setOwner(owner);
 
-  expect(attribute.value).toEqual({
+  assert.deepEqual(attribute.value, {
     address: 'fe80::1',
     port: 63524,
     family: 'IPv6',
@@ -45,5 +47,5 @@ test('encode ipv6', () => {
   address[15] = 1;
 
   const expectedBuffer = Buffer.from('0002d936df92a442d00558707bb8cc6a633a9df6', 'hex');
-  expect(attribute.toBuffer()).toEqual(expectedBuffer);
+  assert.deepEqual(attribute.toBuffer(), expectedBuffer);
 });
