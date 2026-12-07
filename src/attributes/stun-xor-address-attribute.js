@@ -1,18 +1,18 @@
-'use strict';
+/** @typedef {import("../message/message.js").default} StunMessage */
 
-const net = require('net');
-const ip = require('ip');
-const xor = require('buffer-xor');
-const { pton4, pton6 } = require('ip2buf');
-const constants = require('../lib/constants');
-const StunAddressAttribute = require('./stun-address-attribute');
-
-const kOwner = Symbol('kOwner');
+import net from "node:net";
+import ip2buf from "ip2buf";
+const { pton4, pton6 } = ip2buf;
+import { ntop } from "../lib/util.js";
+import * as constants from "../lib/constants.js";
+import StunAddressAttribute from "./stun-address-attribute.js";
 
 /**
  * This class implements STUN attribute for XORed ip address and port.
  */
-module.exports = class StunXorAddressAttribute extends StunAddressAttribute {
+export default class StunXorAddressAttribute extends StunAddressAttribute {
+  #owner;
+
   /**
    * @class StunXorAddressAttribute
    * @param {number} type Attribute type.
@@ -22,7 +22,7 @@ module.exports = class StunXorAddressAttribute extends StunAddressAttribute {
   constructor(type, address, port) {
     super(type, address, port);
 
-    this[kOwner] = null;
+    this.#owner = null;
   }
 
   /**
@@ -36,7 +36,7 @@ module.exports = class StunXorAddressAttribute extends StunAddressAttribute {
     const packet = StunAddressAttribute.decode(message);
 
     const port = xorPort(packet.port);
-    const address = xorIP(ip.toString(packet.address), owner);
+    const address = xorIP(ntop(packet.address), owner);
 
     const attribute = new StunXorAddressAttribute(type, address, port);
 
@@ -57,7 +57,7 @@ module.exports = class StunXorAddressAttribute extends StunAddressAttribute {
    * @param {StunMessage} owner
    */
   setOwner(owner) {
-    this[kOwner] = owner;
+    this.#owner = owner;
   }
 
   /**
@@ -70,13 +70,13 @@ module.exports = class StunXorAddressAttribute extends StunAddressAttribute {
 
     packet.port = xorPort(packet.port);
 
-    if (this[kOwner] !== null) {
-      packet.address = xorIP(packet.address, this[kOwner]);
+    if (this.#owner !== null) {
+      packet.address = xorIP(packet.address, this.#owner);
     }
 
     return packet;
   }
-};
+}
 
 /**
  * Get XORed port.
@@ -84,7 +84,6 @@ module.exports = class StunXorAddressAttribute extends StunAddressAttribute {
  * @returns {number}
  */
 function xorPort(port) {
-
   return port ^ (constants.kStunMagicCookie >> 16);
 }
 
@@ -94,17 +93,11 @@ function xorPort(port) {
  * @returns {string}
  */
 function xorIP(address, owner) {
-  let xored = null;
+  const xored = net.isIPv4(address)
+    ? xorIPv4(pton4(address))
+    : xorIPv6(pton6(address), owner.transactionId);
 
-  if (net.isIPv4(address)) {
-    xored = xorIPv4(pton4(address));
-  } else if (net.isIPv6(address)) {
-    xored = xorIPv6(pton6(address), owner.transactionId);
-  } else {
-    throw new Error(`Invalid ip address: ${address}`);
-  }
-
-  return ip.toString(xored);
+  return ntop(xored);
 }
 
 /**
@@ -122,4 +115,17 @@ function xorIPv4(address) {
  */
 function xorIPv6(address, transactionId) {
   return xor(address, Buffer.concat([constants.kStunMagicCookieBuffer, transactionId]));
+}
+
+/**
+ * @param {Buffer} a
+ * @param {Buffer} b
+ * @returns {Buffer}
+ */
+function xor(a, b) {
+  const out = Buffer.allocUnsafe(Math.min(a.length, b.length));
+  for (let i = 0; i < out.length; i++) {
+    out[i] = a[i] ^ b[i];
+  }
+  return out;
 }

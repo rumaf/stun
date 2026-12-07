@@ -1,25 +1,28 @@
-'use strict';
-
+import binaryData from "binary-data";
 const {
   encode,
   decode,
   types: { uint16be, array },
-} = require('binary-data');
-const constants = require('../lib/constants');
-const StunAttribute = require('./stun-attribute');
+} = binaryData;
+import * as constants from "../lib/constants.js";
+import StunAttribute from "./stun-attribute.js";
 
-const kAttributeTypes = Symbol('kAttributeTypes');
+export default class StunUInt16ListAttribute extends StunAttribute {
+  #attributeTypes;
 
-module.exports = class StunUInt16ListAttribute extends StunAttribute {
   /**
    * @class StunUInt16ListAttribute
    * @param {number} type Attribute type.
    * @param {number[]} values
    */
-  constructor(type, values) {
+  constructor(type, values = []) {
     super(type);
 
-    this[kAttributeTypes] = new Set(values);
+    this.#attributeTypes = new Set();
+
+    for (const value of values) {
+      this.addType(value);
+    }
   }
 
   /**
@@ -42,7 +45,7 @@ module.exports = class StunUInt16ListAttribute extends StunAttribute {
    * Get the number of values in the list.
    */
   get length() {
-    return this[kAttributeTypes].size;
+    return this.#attributeTypes.size;
   }
 
   /**
@@ -50,7 +53,7 @@ module.exports = class StunUInt16ListAttribute extends StunAttribute {
    * @returns {number[]}
    */
   get value() {
-    return [...this[kAttributeTypes]];
+    return [...this.#attributeTypes];
   }
 
   /**
@@ -64,21 +67,21 @@ module.exports = class StunUInt16ListAttribute extends StunAttribute {
   /**
    * @private
    * @param {number} type
-   * @returns {bool}
+   * @returns {boolean}
    */
   addType(type) {
-    if (!Number.isSafeInteger(type)) {
+    if (!Number.isSafeInteger(type) || type < 0 || type > 0xffff) {
       return false;
     }
 
-    this[kAttributeTypes].add(type);
+    this.#attributeTypes.add(type);
     return true;
   }
 
   /**
    * @private
-   * @param {EncodeStream} encodeStream
-   * @returns {bool}
+   * @param {object} encodeStream
+   * @returns {boolean}
    */
   write(encodeStream) {
     const schema = array(uint16be, this.length);
@@ -90,4 +93,4 @@ module.exports = class StunUInt16ListAttribute extends StunAttribute {
     encode(this.value, encodeStream, schema);
     return true;
   }
-};
+}

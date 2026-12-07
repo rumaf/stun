@@ -1,13 +1,8 @@
-'use strict';
+import crypto from "node:crypto";
+import * as defaultConstants from "./constants.js";
+import StunRequest from "../message/request.js";
 
-const crypto = require('crypto');
-const defaultConstants = require('./constants');
-const StunRequest = require('../message/request');
-
-module.exports = {
-  createTransaction,
-  createMessage,
-};
+export { createTransaction, createMessage };
 
 /**
  * Create transaction id for STUN message.
@@ -27,7 +22,7 @@ function createMessage(type, transaction) {
   const message = new StunRequest();
 
   message.setType(type);
-  message.setTransactionId(transaction || createTransaction());
+  message.setTransactionId(transaction ?? createTransaction());
 
   return message;
 }

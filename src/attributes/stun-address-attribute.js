@@ -1,22 +1,22 @@
-'use strict';
-
-const net = require('net');
-const assert = require('assert');
+import net from "node:net";
+import assert from "node:assert";
+import binaryData from "binary-data";
 const {
   encode,
   decode,
   types: { uint8, uint16be, buffer, reserved },
-} = require('binary-data');
-const ip = require('ip');
-const { pton4, pton6 } = require('ip2buf');
-const constants = require('../lib/constants');
-const StunAttribute = require('./stun-attribute');
+} = binaryData;
+import ip2buf from "ip2buf";
+const { pton4, pton6 } = ip2buf;
+import { ntop } from "../lib/util.js";
+import * as constants from "../lib/constants.js";
+import StunAttribute from "./stun-attribute.js";
 
 const STUN_ADDRESS_4 = 1;
 const STUN_ADDRESS_6 = 2;
 
-const FAMILY_4 = 'IPv4';
-const FAMILY_6 = 'IPv6';
+const FAMILY_4 = "IPv4";
+const FAMILY_6 = "IPv6";
 
 const AddressPacket = {
   $reserved: reserved(uint8, 1),
@@ -25,14 +25,14 @@ const AddressPacket = {
   address: buffer(({ node }) => (node.family === STUN_ADDRESS_4 ? 4 : 16)),
 };
 
-const kPort = Symbol('kPort');
-const kAddress = Symbol('kAddress');
-const kFamily = Symbol('kFamily');
-
 /**
  * This class implements STUN attribute for ip/port pair.
  */
-module.exports = class StunAddressAttribute extends StunAttribute {
+export default class StunAddressAttribute extends StunAttribute {
+  #port;
+  #address;
+  #family;
+
   /**
    * @class StunAddressAttribute
    * @param {number} type Attribute type.
@@ -42,9 +42,9 @@ module.exports = class StunAddressAttribute extends StunAttribute {
   constructor(type, address, port) {
     super(type);
 
-    this[kPort] = 0;
-    this[kAddress] = null;
-    this[kFamily] = null;
+    this.#port = 0;
+    this.#address = null;
+    this.#family = null;
 
     this.setPort(port);
     this.setAddress(address);
@@ -59,7 +59,7 @@ module.exports = class StunAddressAttribute extends StunAttribute {
   static from(type, message) {
     const { address, port } = StunAddressAttribute.decode(message);
 
-    const ipaddr = ip.toString(address);
+    const ipaddr = ntop(address);
 
     assert(isPort(port));
     assert(net.isIP(ipaddr));
@@ -90,20 +90,20 @@ module.exports = class StunAddressAttribute extends StunAttribute {
    */
   get value() {
     return {
-      port: this[kPort],
-      family: this[kFamily],
-      address: this[kAddress],
+      port: this.#port,
+      family: this.#family,
+      address: this.#address,
     };
   }
 
   /**
    * Set port.
    * @param {number} port
-   * @returns {bool}
+   * @returns {boolean}
    */
   setPort(port) {
     if (isPort(port)) {
-      this[kPort] = port;
+      this.#port = port;
       return true;
     }
 
@@ -113,12 +113,12 @@ module.exports = class StunAddressAttribute extends StunAttribute {
   /**
    * Set ip address.
    * @param {string} address
-   * @returns {bool}
+   * @returns {boolean}
    */
   setAddress(address) {
     if (net.isIP(address)) {
-      this[kAddress] = address;
-      this[kFamily] = net.isIPv4(address) ? FAMILY_4 : FAMILY_6;
+      this.#address = address;
+      this.#family = net.isIPv4(address) ? FAMILY_4 : FAMILY_6;
 
       return true;
     }
@@ -136,8 +136,8 @@ module.exports = class StunAddressAttribute extends StunAttribute {
 
   /**
    * @private
-   * @param {EncodeStream} encodeStream
-   * @returns {bool}
+   * @param {object} encodeStream
+   * @returns {boolean}
    */
   write(encodeStream) {
     const packet = this.writeValue();
@@ -153,14 +153,13 @@ module.exports = class StunAddressAttribute extends StunAttribute {
     encode(packet, encodeStream, AddressPacket);
     return true;
   }
-};
+}
 
 /**
  * Check if argument is valid port.
  * @param {any} port
- * @returns {bool}
+ * @returns {boolean}
  */
 function isPort(port) {
-   
   return Number.isInteger(port) && port > 0 && port < 2 << 15;
 }

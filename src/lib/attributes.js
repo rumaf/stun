@@ -1,22 +1,21 @@
-'use strict';
+/** @typedef {import("../message/message.js").default} StunMessage */
+/** @typedef {import("../attributes/stun-attribute.js").default} StunAttribute */
 
 // This file implements utility functions for working with atributes.
 
-const StunAddressAttribute = require('../attributes/stun-address-attribute');
-const StunXorAddressAttribute = require('../attributes/stun-xor-address-attribute');
-const StunUInt32Attribute = require('../attributes/stun-uint32-attribute');
-const StunByteStringAttribute = require('../attributes/stun-bytestring-attribute');
-const StunErrorCodeAttribute = require('../attributes/stun-error-code-attribute');
-const StunUInt16ListAttribute = require('../attributes/stun-uint16list-attribute');
-const StunUnknownAttribute = require('../attributes/stun-unknown-attribute');
-const StunUInt16Attribute = require('../attributes/stun-uint16-attribute');
-const { attributeType, attributeValueType } = require('./constants');
+import StunAddressAttribute from "../attributes/stun-address-attribute.js";
+import StunXorAddressAttribute from "../attributes/stun-xor-address-attribute.js";
+import StunUInt32Attribute from "../attributes/stun-uint32-attribute.js";
+import StunByteStringAttribute from "../attributes/stun-bytestring-attribute.js";
+import StunErrorCodeAttribute from "../attributes/stun-error-code-attribute.js";
+import StunUInt16ListAttribute from "../attributes/stun-uint16list-attribute.js";
+import StunUnknownAttribute from "../attributes/stun-unknown-attribute.js";
+import StunUInt16Attribute from "../attributes/stun-uint16-attribute.js";
+import StunPasswordAlgorithmAttribute from "../attributes/stun-password-algorithm-attribute.js";
+import StunPasswordAlgorithmsAttribute from "../attributes/stun-password-algorithms-attribute.js";
+import { attributeType, attributeValueType } from "./constants.js";
 
-module.exports = {
-  create,
-  parse,
-  getValueType,
-};
+export { create, parse, getValueType };
 
 /**
  * @param {number} attributeType_ Attribute type.
@@ -41,13 +40,29 @@ function getValueType(attributeType_) {
     case attributeType.REALM:
     case attributeType.NONCE:
     case attributeType.SOFTWARE:
-    case attributeType.ORIGIN:
     case attributeType.DATA:
     case attributeType.EVEN_PORT:
     case attributeType.RESERVATION_TOKEN:
     case attributeType.DONT_FRAGMENT:
     case attributeType.PADDING:
+    case attributeType.MESSAGE_INTEGRITY_SHA256:
+    case attributeType.USERHASH:
+    case attributeType.ALTERNATE_DOMAIN:
+    case attributeType.REQUESTED_ADDRESS_FAMILY:
+    case attributeType.ADDITIONAL_ADDRESS_FAMILY:
+    case attributeType.ADDRESS_ERROR_CODE:
+    case attributeType.ICMP:
+    case attributeType.ACCESS_TOKEN:
+    case attributeType.THIRD_PARTY_AUTHORIZATION:
+    case attributeType.MOBILITY_TICKET:
+    case attributeType.TRANSACTION_TRANSMIT_COUNTER:
       return attributeValueType.BYTE_STRING;
+
+    case attributeType.PASSWORD_ALGORITHM:
+      return attributeValueType.PASSWORD_ALGORITHM;
+
+    case attributeType.PASSWORD_ALGORITHMS:
+      return attributeValueType.PASSWORD_ALGORITHMS;
 
     case attributeType.ERROR_CODE:
       return attributeValueType.ERROR_CODE;
@@ -64,6 +79,8 @@ function getValueType(attributeType_) {
     case attributeType.LIFETIME:
     case attributeType.REQUESTED_TRANSPORT:
     case attributeType.CHANGE_REQUEST:
+    case attributeType.CONNECTION_ID:
+    case attributeType.CACHE_TIMEOUT:
       return attributeValueType.UINT32;
 
     case attributeType.USE_CANDIDATE:
@@ -108,6 +125,12 @@ function create(type, ...arguments_) {
     case attributeValueType.UINT16:
       return new StunUInt16Attribute(type, ...arguments_);
 
+    case attributeValueType.PASSWORD_ALGORITHM:
+      return new StunPasswordAlgorithmAttribute(type, ...arguments_);
+
+    case attributeValueType.PASSWORD_ALGORITHMS:
+      return new StunPasswordAlgorithmsAttribute(type, ...arguments_);
+
     default:
       break;
   }
@@ -145,6 +168,12 @@ function parse(attributePacket, owner) {
 
     case attributeValueType.UINT16:
       return StunUInt16Attribute.from(type, value, owner);
+
+    case attributeValueType.PASSWORD_ALGORITHM:
+      return StunPasswordAlgorithmAttribute.from(type, value, owner);
+
+    case attributeValueType.PASSWORD_ALGORITHMS:
+      return StunPasswordAlgorithmsAttribute.from(type, value, owner);
 
     default:
       break;

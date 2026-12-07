@@ -1,21 +1,20 @@
-'use strict';
-
-const { createEncodeStream } = require('binary-data');
+import binaryData from "binary-data";
+const { createEncodeStream } = binaryData;
 
 const EMPTY_BUFFER = Buffer.alloc(0);
-
-const kAttributeType = Symbol('kAttributeType');
 
 /**
  * This class implements an abstract STUN attribute.
  */
-module.exports = class StunAttribute {
+export default class StunAttribute {
+  #attributeType;
+
   /**
    * @class StunAttribute
    * @param {number} type Attribute type.
    */
   constructor(type) {
-    this[kAttributeType] = type;
+    this.#attributeType = type;
   }
 
   /**
@@ -23,14 +22,14 @@ module.exports = class StunAttribute {
    * @returns {number}
    */
   get type() {
-    return this[kAttributeType];
+    return this.#attributeType;
   }
 
   /**
    * Get attribute value.
    */
   get value() {
-    throw new Error('Not implemented');
+    throw new Error("Not implemented");
   }
 
   /**
@@ -43,7 +42,7 @@ module.exports = class StunAttribute {
 
   /**
    * Set attribute value.
-   * @returns {bool}
+   * @returns {boolean}
    */
   setValue() {
     return false;
@@ -51,7 +50,7 @@ module.exports = class StunAttribute {
 
   /**
    * @private
-   * @returns {bool}
+   * @returns {boolean}
    */
   setOwner() /* virtual */ {
     return false;
@@ -61,7 +60,7 @@ module.exports = class StunAttribute {
    * @private
    */
   write() {
-    throw new Error('Not implemented');
+    throw new Error("Not implemented");
   }
 
   /**
@@ -78,4 +77,4 @@ module.exports = class StunAttribute {
 
     return EMPTY_BUFFER;
   }
-};
+}

@@ -1,14 +1,14 @@
-'use strict';
+/** @typedef {import("../message/message.js").default} StunMessage */
 
-const { attributeType } = require('./constants');
-
-const kPacket = Symbol('packet');
-const kSender = Symbol('sender');
+import { attributeType } from "./constants.js";
 
 /**
  * Base class for STUN errors.
  */
 class StunError extends Error {
+  #packet;
+  #sender;
+
   /**
    * @class StunError
    * @param {string} message Error message.
@@ -18,9 +18,9 @@ class StunError extends Error {
   constructor(message, packet, sender) {
     super(message);
 
-    this.name = 'StunError';
-    this[kPacket] = packet;
-    this[kSender] = sender;
+    this.name = "StunError";
+    this.#packet = packet;
+    this.#sender = sender;
   }
 
   /**
@@ -28,7 +28,7 @@ class StunError extends Error {
    * @returns {Buffer|StunMessage|undefined}
    */
   get packet() {
-    return this[kPacket];
+    return this.#packet;
   }
 
   /**
@@ -36,7 +36,7 @@ class StunError extends Error {
    * @returns {Object|undefined}
    */
   get sender() {
-    return this[kSender];
+    return this.#sender;
   }
 }
 
@@ -50,9 +50,9 @@ class StunMessageError extends StunError {
    * @param {Object} sender
    */
   constructor(packet, sender) {
-    super('Invalid message', packet, sender);
+    super("Invalid message", packet, sender);
 
-    this.name = 'StunMessageError';
+    this.name = "StunMessageError";
   }
 }
 
@@ -67,11 +67,11 @@ class StunResponseError extends StunError {
    */
   constructor(packet, sender) {
     const error = packet.getAttribute(attributeType.ERROR_CODE);
-    const message = error !== undefined ? error.reason : 'Unknown error';
+    const message = error !== undefined ? error.reason : "Unknown error";
 
     super(message, packet, sender);
 
-    this.name = 'StunResponseError';
+    this.name = "StunResponseError";
 
     if (error !== undefined) {
       this.code = error.code;
@@ -79,8 +79,4 @@ class StunResponseError extends StunError {
   }
 }
 
-module.exports = {
-  StunError,
-  StunMessageError,
-  StunResponseError,
-};
+export { StunError, StunMessageError, StunResponseError };

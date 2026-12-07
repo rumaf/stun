@@ -1,0 +1,88 @@
+import * as constants from "../lib/constants.js";
+import StunAttribute from "./stun-attribute.js";
+
+export default class StunPasswordAlgorithmsAttribute extends StunAttribute {
+  #algorithms;
+
+  /**
+   * @param {number} type Attribute type.
+   * @param {Array<{algorithm: number, params?: Buffer}>} algorithms
+   */
+  constructor(type, algorithms = []) {
+    super(type);
+    this.#algorithms = algorithms.map(normalizeEntry);
+  }
+
+  /**
+   * @param {number} type
+   * @param {Buffer} value
+   * @param {object} owner
+   * @returns {StunPasswordAlgorithmsAttribute}
+   */
+  static from(type, value, owner) {
+    const algorithms = [];
+    let offset = 0;
+
+    while (offset + 4 <= value.length) {
+      const algorithm = value.readUInt16BE(offset);
+      const paramsLength = value.readUInt16BE(offset + 2);
+      const params = value.subarray(offset + 4, offset + 4 + paramsLength);
+      algorithms.push({ algorithm, params });
+
+      const entrySize = 4 + paramsLength;
+      const paddedSize = entrySize + ((4 - (entrySize % 4)) % 4);
+      offset += paddedSize;
+    }
+
+    const attr = new StunPasswordAlgorithmsAttribute(type, algorithms);
+    attr.setOwner(owner);
+    return attr;
+  }
+
+  /**
+   * @returns {Array<{algorithm: number, params: Buffer}>}
+   */
+  get value() {
+    return this.#algorithms;
+  }
+
+  /**
+   * @returns {number}
+   */
+  get valueType() {
+    return constants.attributeValueType.PASSWORD_ALGORITHMS;
+  }
+
+  /**
+   * @param {Array<{algorithm: number, params?: Buffer}>} algorithms
+   * @returns {boolean}
+   */
+  setValue(algorithms) {
+    if (!Array.isArray(algorithms)) return false;
+    this.#algorithms = algorithms.map(normalizeEntry);
+    return true;
+  }
+
+  /**
+   * @returns {Buffer}
+   */
+  toBuffer() {
+    const parts = [];
+
+    for (const { algorithm, params } of this.#algorithms) {
+      const entrySize = 4 + params.length;
+      const paddedSize = entrySize + ((4 - (entrySize % 4)) % 4);
+      const buf = Buffer.alloc(paddedSize, 0);
+      buf.writeUInt16BE(algorithm, 0);
+      buf.writeUInt16BE(params.length, 2);
+      params.copy(buf, 4);
+      parts.push(buf);
+    }
+
+    return Buffer.concat(parts);
+  }
+}
+
+function normalizeEntry({ algorithm, params = Buffer.alloc(0) }) {
+  return { algorithm, params: Buffer.isBuffer(params) ? params : Buffer.alloc(0) };
+}

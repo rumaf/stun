@@ -1,8 +1,6 @@
-'use strict';
+import * as stun from "../src/index.js";
 
-const stun = require('..');
-
-const server = stun.createServer({ type: 'udp4' });
+const server = stun.createServer({ type: "udp4" });
 
 const { STUN_BINDING_RESPONSE, STUN_EVENT_BINDING_REQUEST } = stun.constants;
 const userAgent = `node/${process.version} stun/v1.0.0`;
@@ -17,5 +15,5 @@ server.on(STUN_EVENT_BINDING_REQUEST, (request, rinfo) => {
 });
 
 server.listen(19302, () => {
-  console.log('[stun] server started');
+  console.log("[stun] server started");
 });

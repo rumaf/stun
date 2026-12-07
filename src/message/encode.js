@@ -1,16 +1,13 @@
-'use strict';
+/** @typedef {import("./message.js").default} StunMessage */
 
-const binary = require('binary-data');
-const { StunMessagePacket, StunAttributePacket } = require('../lib/protocol');
-
-const kCookie = Symbol.for('kCookie');
-const kAttributes = Symbol.for('kAttributes');
+import binary from "binary-data";
+import { StunMessagePacket, StunAttributePacket } from "../lib/protocol.js";
 
 const {
   types: { array },
 } = binary;
 
-module.exports = encode;
+export default encode;
 
 /**
  * Encode the StunMessage to the Buffer.
@@ -19,9 +16,8 @@ module.exports = encode;
  */
 function encode(message) {
   const ostream = binary.createEncode();
-  const attrlist = message[kAttributes];
 
-  const attributes = attrlist.map((attribute) => ({
+  const attributes = message._attributes.map((attribute) => ({
     type: attribute.type,
     value: attribute.toBuffer(),
   }));
@@ -30,7 +26,7 @@ function encode(message) {
     header: {
       type: message.type,
       length: binary.encodingLength(attributes, array(StunAttributePacket, attributes.length)),
-      cookie: message[kCookie],
+      cookie: message._cookie,
       transaction: message.transactionId,
     },
     attributes,

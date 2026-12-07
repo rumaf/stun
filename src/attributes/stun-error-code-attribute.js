@@ -1,20 +1,19 @@
-'use strict';
-
+import binaryData from "binary-data";
 const {
   encode,
   decode,
   types: { uint8, string, reserved },
-} = require('binary-data');
-const constants = require('../lib/constants');
-const StunAttribute = require('./stun-attribute');
-
-const kErrorCode = Symbol('kErrorCode');
-const kErrorReason = Symbol('kErrorReason');
+} = binaryData;
+import * as constants from "../lib/constants.js";
+import StunAttribute from "./stun-attribute.js";
 
 /**
  * This class implements STUN attribute for errors.
  */
-module.exports = class StunErrorCodeAttribute extends StunAttribute {
+export default class StunErrorCodeAttribute extends StunAttribute {
+  #errorCode;
+  #errorReason;
+
   /**
    * @class {StunErrorCodeAttribute}
    * @param {number} type Attribute type.
@@ -24,15 +23,15 @@ module.exports = class StunErrorCodeAttribute extends StunAttribute {
   constructor(type, code, reason) {
     super(type);
 
-    this[kErrorCode] = 0;
-    this[kErrorReason] = '';
+    this.#errorCode = 0;
+    this.#errorReason = "";
 
     if (Number.isInteger(code)) {
-      this[kErrorCode] = code;
+      this.#errorCode = code;
     }
 
-    if (typeof reason === 'string' && reason.length < 128) {
-      this[kErrorReason] = reason;
+    if (typeof reason === "string" && reason.length < 128) {
+      this.#errorReason = reason;
     }
   }
 
@@ -52,7 +51,7 @@ module.exports = class StunErrorCodeAttribute extends StunAttribute {
 
     const { errorClass, code, reason } = decode(message, schema);
 
-    return new StunErrorCodeAttribute(type, errorClass * (code + 100), reason);
+    return new StunErrorCodeAttribute(type, errorClass * 100 + code, reason);
   }
 
   /**
@@ -70,7 +69,7 @@ module.exports = class StunErrorCodeAttribute extends StunAttribute {
    * @returns {number}
    */
   get code() {
-    return this[kErrorCode];
+    return this.#errorCode;
   }
 
   /**
@@ -78,7 +77,7 @@ module.exports = class StunErrorCodeAttribute extends StunAttribute {
    * @returns {string}
    */
   get reason() {
-    return this[kErrorReason];
+    return this.#errorReason;
   }
 
   /**
@@ -99,15 +98,15 @@ module.exports = class StunErrorCodeAttribute extends StunAttribute {
 
   /**
    * @private
-   * @param {EncodeStream} encodeStream
-   * @returns {bool}
+   * @param {object} encodeStream
+   * @returns {boolean}
    */
   write(encodeStream) {
     const schema = {
       reserved: reserved(uint8, 2),
       errorClass: uint8,
       code: uint8,
-      reason: string(Buffer.byteLength(this.reason), 'utf8'),
+      reason: string(Buffer.byteLength(this.reason), "utf8"),
     };
 
     const packet = {
@@ -119,4 +118,4 @@ module.exports = class StunErrorCodeAttribute extends StunAttribute {
     encode(packet, encodeStream, schema);
     return true;
   }
-};
+}

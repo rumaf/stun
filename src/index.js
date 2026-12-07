@@ -1,26 +1,30 @@
-'use strict';
+import StunRequest from "./message/request.js";
+import StunResponse from "./message/response.js";
+import StunServer from "./net/dgram-server.js";
+import * as defaultConstants from "./lib/constants.js";
+import {
+  validateFingerprint,
+  validateMessageIntegrity,
+  validateMessageIntegritySha256,
+} from "./lib/validate.js";
+import { StunError, StunMessageError, StunResponseError } from "./lib/errors.js";
+import { request } from "./net/request.js";
+import { createServer } from "./net/create-server.js";
+import { createMessage, createTransaction } from "./lib/create-message.js";
+import encode from "./message/encode.js";
+import decode from "./message/decode.js";
 
-const StunRequest = require('./message/request');
-const StunResponse = require('./message/response');
-const StunServer = require('./net/dgram-server');
-const defaultConstants = require('./lib/constants');
-const { validateFingerprint, validateMessageIntegrity } = require('./lib/validate');
-const { StunError, StunMessageError, StunResponseError } = require('./lib/errors');
-const { request } = require('./net/request');
-const { createServer } = require('./net/create-server');
-const { createMessage, createTransaction } = require('./lib/create-message');
-const encode = require('./message/encode');
-const decode = require('./message/decode');
-
+/** @type {Record<string, number | string>} */
 const constants = {};
 
-module.exports = {
+const api = {
   createMessage,
   createServer,
   createTransaction,
   request,
   validateFingerprint,
   validateMessageIntegrity,
+  validateMessageIntegritySha256,
   encode,
   decode,
   StunRequest,
@@ -32,23 +36,36 @@ module.exports = {
   constants,
 };
 
-// Export constants
-Object.keys(defaultConstants.messageType).forEach((messageType) => {
-  constants[`STUN_${messageType}`] = defaultConstants.messageType[messageType];
-});
+export {
+  createMessage,
+  createServer,
+  createTransaction,
+  request,
+  validateFingerprint,
+  validateMessageIntegrity,
+  validateMessageIntegritySha256,
+  encode,
+  decode,
+  StunRequest,
+  StunResponse,
+  StunServer,
+  StunError,
+  StunMessageError,
+  StunResponseError,
+  constants,
+};
 
-Object.keys(defaultConstants.errorCode).forEach((errorCode) => {
-  constants[`STUN_CODE_${errorCode}`] = defaultConstants.errorCode[errorCode];
-});
+export default api;
 
-Object.keys(defaultConstants.errorReason).forEach((errorReason) => {
-  constants[`STUN_REASON_${errorReason}`] = defaultConstants.errorReason[errorReason];
-});
+const prefix = (obj, pre) =>
+  Object.fromEntries(Object.entries(obj).map(([k, v]) => [`${pre}${k}`, v]));
 
-Object.keys(defaultConstants.attributeType).forEach((attributeType) => {
-  constants[`STUN_ATTR_${attributeType}`] = defaultConstants.attributeType[attributeType];
-});
-
-Object.keys(defaultConstants.eventNames).forEach((eventName) => {
-  constants[`STUN_${eventName}`] = defaultConstants.eventNames[eventName];
-});
+Object.assign(
+  constants,
+  prefix(defaultConstants.messageType, "STUN_"),
+  prefix(defaultConstants.errorCode, "STUN_CODE_"),
+  prefix(defaultConstants.errorReason, "STUN_REASON_"),
+  prefix(defaultConstants.attributeType, "STUN_ATTR_"),
+  prefix(defaultConstants.eventNames, "STUN_"),
+  prefix(defaultConstants.passwordAlgorithm, "STUN_PASSWORD_ALGORITHM_"),
+);

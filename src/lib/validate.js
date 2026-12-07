@@ -1,39 +1,32 @@
-'use strict';
+/** @typedef {import("../message/message.js").default} StunMessage */
 
-const crypto = require('crypto');
-const crc32 = require('turbo-crc32/crc32');
-const constants = require('./constants');
-const encode = require('../message/encode');
+import crypto from "node:crypto";
+import { crc32 } from "node:zlib";
+import * as constants from "./constants.js";
+import encode from "../message/encode.js";
+import { integrityInput } from "./util.js";
 
-const { FINGERPRINT, MESSAGE_INTEGRITY } = constants.attributeType;
-const { kStunFingerprintXorValue, kStunFingerprintLength, kStunMessageIntegrityLength } = constants;
+const { FINGERPRINT, MESSAGE_INTEGRITY, MESSAGE_INTEGRITY_SHA256 } = constants.attributeType;
+const { kStunFingerprintXorValue, kStunFingerprintLength } = constants;
 
-module.exports = {
-  validateFingerprint,
-  validateMessageIntegrity,
-};
+export { validateFingerprint, validateMessageIntegrity, validateMessageIntegritySha256 };
 
 const toUInt32 = (x) => x >>> 0;
 
 /**
  * Verifies that a given buffer is STUN by checking for a correct FINGERPRINT.
  * @param {StunMessage} message
- * @returns {bool}
+ * @returns {boolean}
  */
 function validateFingerprint(message) {
-  if (message.isLegacy()) {
-    return false;
-  }
-
   const fingerprintAttribute = message.getAttribute(FINGERPRINT);
 
   if (fingerprintAttribute === undefined) {
     return false;
   }
 
-  const crc32buf = encode(message).slice(0, -kStunFingerprintLength);
+  const crc32buf = encode(message).subarray(0, -kStunFingerprintLength);
   const currentCRC32 = fingerprintAttribute.value;
-
 
   return toUInt32(crc32(crc32buf) ^ kStunFingerprintXorValue) === currentCRC32;
 }
@@ -42,37 +35,39 @@ function validateFingerprint(message) {
  * Validates that a raw STUN message has a correct MESSAGE-INTEGRITY value.
  * @param {StunMessage} message
  * @param {string} password
- * @returns {bool}
+ * @returns {boolean}
  */
 function validateMessageIntegrity(message, password) {
-  let offsetEnd = 0;
+  return validateHmac(message, MESSAGE_INTEGRITY, "sha1", password);
+}
 
-  const fingerprintAttribute = message.getAttribute(FINGERPRINT);
-  const messageIntegrityAttribute = message.getAttribute(MESSAGE_INTEGRITY);
+/**
+ * @param {StunMessage} message
+ * @param {string|Buffer} key HMAC key.
+ * @returns {boolean}
+ */
+function validateMessageIntegritySha256(message, key) {
+  return validateHmac(message, MESSAGE_INTEGRITY_SHA256, "sha256", key);
+}
 
-  const isFingerprintExist = fingerprintAttribute !== undefined;
+/**
+ * @private
+ * @param {StunMessage} message
+ * @param {number} type Integrity attribute type.
+ * @param {string} algorithm HMAC hash name.
+ * @param {string|Buffer} key
+ * @returns {boolean}
+ */
+function validateHmac(message, type, algorithm, key) {
+  const attribute = message.getAttribute(type);
+  const input = attribute && integrityInput(encode(message), type);
 
-  // Calc offsets if FINGERPRINT attribute exist.
-  if (isFingerprintExist) {
-    offsetEnd += kStunFingerprintLength;
-  }
-
-  if (messageIntegrityAttribute === undefined) {
+  if (input === undefined) {
     return false;
   }
 
-  offsetEnd += kStunMessageIntegrityLength;
+  const expected = crypto.createHmac(algorithm, key).update(input).digest();
+  const actual = attribute.value;
 
-  const buf = encode(message).slice(0, -offsetEnd);
-
-  // Remove length of FINGERPRINT attribute from message size.
-  if (isFingerprintExist) {
-    const currentLength = buf.readUInt16BE(2);
-    buf.writeUInt16BE(currentLength - kStunFingerprintLength, 2);
-  }
-
-  const hmac = crypto.createHmac('sha1', password);
-  hmac.update(buf);
-
-  return hmac.digest().equals(messageIntegrityAttribute.value);
+  return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
 }

@@ -1,10 +1,10 @@
-'use strict';
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import StunResponse from "../../src/message/response.js";
+import decode from "../../src/message/decode.js";
+import { messageType } from "../../src/lib/constants.js";
 
-const StunResponse = require('message/response');
-const decode = require('message/decode');
-const { messageType } = require('lib/constants');
-
-test('should decode', () => {
+test("should decode", () => {
   const packet = Buffer.from([
     0, 0x01 /* Type */, 0, 12 /* Length */, 0x21, 0x12, 0xa4, 0x42 /* Cookie */, 0xd0, 0x05, 0x58,
     0x70, 0x7b, 0xb8, 0xcc, 0x6a, 0x63, 0x3a, 0x9d, 0xf7 /* Transaction */, 0,
@@ -14,15 +14,27 @@ test('should decode', () => {
 
   const message = decode(packet);
 
-  expect(message).toBeInstanceOf(StunResponse);
-  expect(message.type).toBe(messageType.BINDING_REQUEST);
-  expect(message.transactionId).toEqual(Buffer.from('d00558707bb8cc6a633a9df7', 'hex'));
-  expect(message.count).toBe(1);
+  assert.ok(message instanceof StunResponse);
+  assert.equal(message.type, messageType.BINDING_REQUEST);
+  assert.deepEqual(message.transactionId, Buffer.from("d00558707bb8cc6a633a9df7", "hex"));
+  assert.equal(message.count, 1);
 
   const xorAddress = message.getXorAddress();
-  expect(xorAddress).toEqual({
+  assert.deepEqual(xorAddress, {
     port: 63524,
-    family: 'IPv4',
-    address: '192.168.1.35',
+    family: "IPv4",
+    address: "192.168.1.35",
   });
+});
+
+test("decode rejects invalid message length", () => {
+  assert.throws(() => decode(Buffer.alloc(19)), RangeError);
+  assert.throws(() => decode(Buffer.alloc(0)), RangeError);
+  assert.throws(() => decode(Buffer.alloc(65536)), RangeError);
+});
+
+test("decode rejects messages without the magic cookie (RFC 3489)", () => {
+  const legacy = Buffer.alloc(20);
+  legacy.writeUInt16BE(0x0001, 0);
+  assert.throws(() => decode(legacy), /magic cookie/);
 });

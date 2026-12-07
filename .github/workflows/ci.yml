@@ -2,80 +2,91 @@ name: CI
 
 on:
   push:
+    branches: [master]
+  pull_request:
 
-env:
-  CI: true
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/setup-node@v3
-    - uses: actions/checkout@v3
-    - run: npm install
-    - run: npm run lint
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run check
 
-  coverage:
+  test:
+    name: Node ${{ matrix.node-version }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        node-version: [22.12.0, lts/-2, lts/-1, lts/*]
+        include:
+          - { os: windows-latest, node-version: 22.12.0 }
+          - { os: windows-latest, node-version: lts/* }
+          - { os: macos-latest, node-version: 22.12.0 }
+          - { os: macos-latest, node-version: lts/* }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  types:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/setup-node@v3
-    - uses: actions/checkout@v3
-    - run: npm install
-    - name: run coverage
-      run: |
-        npm install --no-save c8
-        npx c8 --reporter=lcov npm test
-      env:
-        NODE_ENV: cov
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run test:types
 
-    - name: codecov
-      uses: codecov/codecov-action@v3
-
-    - name: Coveralls
-      uses: coverallsapp/github-action@master
-      with:
-        github-token: ${{ secrets.github_token }}
-
-  ubuntu:
-    needs: [ lint, get-lts ]
+  package:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version:
-          - 18
-          - ${{ fromJson(needs.get-lts.outputs.active) }}
-      fail-fast: false
     steps:
-    - uses: actions/checkout@v3
-    - uses: actions/setup-node@v3
-      name: Node ${{ matrix.node-version }} on ubuntu-latest
-      with:
-        node-version: ${{ matrix.node-version }}
-    - run: npm install
-    - run: npm run test-ci
-
-  windows:
-    needs: [ lint, get-lts ]
-    runs-on: windows-latest
-    strategy:
-      matrix:
-        node-version: ${{ fromJson(needs.get-lts.outputs.active) }}
-      fail-fast: false
-    steps:
-    - uses: actions/checkout@v3
-    - uses: actions/setup-node@v3
-      name: Node.js ${{ matrix.node-version }} on windows-latest
-      with:
-        node-version: ${{ matrix.node-version }}
-    - run: npm install
-    - run: npm run test-ci
-
-  get-lts:
-     runs-on: ubuntu-latest
-     steps:
-       - id: get
-         uses: msimerson/node-lts-versions@v1
-     outputs:
-       active: ${{ steps.get.outputs.active }}
-       lts:    ${{ steps.get.outputs.lts }}
-       min:    ${{ steps.get.outputs.min }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm audit signatures
+      - run: npm run build:types
+      - name: Check the published file list
+        run: |
+          npm pack --dry-run --json --ignore-scripts > pack.json
+          node -e '
+            // npm >= 11 prints an object keyed by package name, older npm an array
+            const pack = require("./pack.json");
+            const entry = Array.isArray(pack) ? pack[0] : Object.values(pack)[0];
+            const files = entry.files.map((f) => f.path);
+            const bad = files.filter((f) => !/^(src\/|types\/|package\.json|readme\.md|LICENSE|CHANGELOG\.md)/.test(f));
+            if (bad.length || !files.includes("types/index.d.ts")) {
+              console.error("unexpected package contents:", bad, files.includes("types/index.d.ts"));
+              process.exit(1);
+            }
+          '

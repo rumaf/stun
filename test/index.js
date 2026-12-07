@@ -1,37 +1,37 @@
-'use strict';
+import { test, describe } from "node:test";
+import assert from "node:assert/strict";
+import * as stun from "../src/index.js";
+import * as constants from "../src/lib/constants.js";
 
-const stun = require('index');
-const constants = require('lib/constants');
-
-describe('should export', () => {
+describe("should export", () => {
   const exportTable = [
-    'createMessage',
-    'createServer',
-    'validateFingerprint',
-    'validateMessageIntegrity',
-    'StunMessage',
-    'StunServer',
-    'StunError',
-    'StunMessageError',
-    'StunResponseError',
-    'constants',
+    "createMessage",
+    "createServer",
+    "validateFingerprint",
+    "validateMessageIntegrity",
+    "StunMessage",
+    "StunServer",
+    "StunError",
+    "StunMessageError",
+    "StunResponseError",
+    "constants",
   ];
 
   const exports = Object.keys(stun);
 
   for (const think of exportTable) {
     test(`should export ${think}`, () => {
-      expect(exports[think]).toEqual(exportTable[think]);
+      assert.deepEqual(exports[think], exportTable[think]);
     });
   }
 });
 
-describe('should export constants', () => {
+describe("should export constants", () => {
   for (const messageType of Object.keys(constants.messageType)) {
     const type = `STUN_${messageType}`;
 
     test(`should export ${type}`, () => {
-      expect(stun.constants[type]).toEqual(constants.messageType[messageType]);
+      assert.deepEqual(stun.constants[type], constants.messageType[messageType]);
     });
   }
 
@@ -39,7 +39,7 @@ describe('should export constants', () => {
     const code = `STUN_CODE_${errorCode}`;
 
     test(`should export ${code}`, () => {
-      expect(stun.constants[code]).toEqual(constants.errorCode[errorCode]);
+      assert.deepEqual(stun.constants[code], constants.errorCode[errorCode]);
     });
   }
 
@@ -47,7 +47,7 @@ describe('should export constants', () => {
     const reason = `STUN_REASON_${errorReason}`;
 
     test(`should export ${reason}`, () => {
-      expect(stun.constants[reason]).toEqual(constants.errorReason[errorReason]);
+      assert.deepEqual(stun.constants[reason], constants.errorReason[errorReason]);
     });
   }
 
@@ -55,7 +55,7 @@ describe('should export constants', () => {
     const attribute = `STUN_ATTR_${attributeType}`;
 
     test(`should export ${attribute}`, () => {
-      expect(stun.constants[attribute]).toEqual(constants.attributeType[attributeType]);
+      assert.deepEqual(stun.constants[attribute], constants.attributeType[attributeType]);
     });
   }
 
@@ -63,7 +63,7 @@ describe('should export constants', () => {
     const event = `STUN_${eventName}`;
 
     test(`should export ${event}`, () => {
-      expect(stun.constants[event]).toEqual(constants.eventNames[eventName]);
+      assert.deepEqual(stun.constants[event], constants.eventNames[eventName]);
     });
   }
 });

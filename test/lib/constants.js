@@ -1,23 +1,23 @@
-'use strict';
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { messageType } from "../../src/lib/constants.js";
 
-const { messageType } = require('lib/constants');
-
-test('rfc5766 message types', () => {
+test("rfc5766 message types", () => {
   // These constants taken from webrtc source code at
   // https://chromium.googlesource.com/external/webrtc/+/master/p2p/base/stun.h
 
-  expect(messageType.ALLOCATE_REQUEST).toEqual(0x0003);
-  expect(messageType.ALLOCATE_RESPONSE).toEqual(0x0103);
-  expect(messageType.ALLOCATE_ERROR_RESPONSE).toEqual(0x0113);
-  expect(messageType.REFRESH_REQUEST).toEqual(0x0004);
-  expect(messageType.REFRESH_RESPONSE).toEqual(0x0104);
-  expect(messageType.REFRESH_ERROR_RESPONSE).toEqual(0x0114);
-  expect(messageType.SEND_INDICATION).toEqual(0x0016);
-  expect(messageType.DATA_INDICATION).toEqual(0x0017);
-  expect(messageType.CREATE_PERMISSION_REQUEST).toEqual(0x0008);
-  expect(messageType.CREATE_PERMISSION_RESPONSE).toEqual(0x0108);
-  expect(messageType.CREATE_PERMISSION_ERROR_RESPONSE).toEqual(0x0118);
-  expect(messageType.CHANNEL_BIND_REQUEST).toEqual(0x0009);
-  expect(messageType.CHANNEL_BIND_RESPONSE).toEqual(0x0109);
-  expect(messageType.CHANNEL_BIND_ERROR_RESPONSE).toEqual(0x0119);
+  assert.deepEqual(messageType.ALLOCATE_REQUEST, 0x0003);
+  assert.deepEqual(messageType.ALLOCATE_RESPONSE, 0x0103);
+  assert.deepEqual(messageType.ALLOCATE_ERROR_RESPONSE, 0x0113);
+  assert.deepEqual(messageType.REFRESH_REQUEST, 0x0004);
+  assert.deepEqual(messageType.REFRESH_RESPONSE, 0x0104);
+  assert.deepEqual(messageType.REFRESH_ERROR_RESPONSE, 0x0114);
+  assert.deepEqual(messageType.SEND_INDICATION, 0x0016);
+  assert.deepEqual(messageType.DATA_INDICATION, 0x0017);
+  assert.deepEqual(messageType.CREATE_PERMISSION_REQUEST, 0x0008);
+  assert.deepEqual(messageType.CREATE_PERMISSION_RESPONSE, 0x0108);
+  assert.deepEqual(messageType.CREATE_PERMISSION_ERROR_RESPONSE, 0x0118);
+  assert.deepEqual(messageType.CHANNEL_BIND_REQUEST, 0x0009);
+  assert.deepEqual(messageType.CHANNEL_BIND_RESPONSE, 0x0109);
+  assert.deepEqual(messageType.CHANNEL_BIND_ERROR_RESPONSE, 0x0119);
 });

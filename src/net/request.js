@@ -1,26 +1,31 @@
-'use strict';
+/** @typedef {import("../message/response.js").default} StunResponse */
 
-const debug = require('debug')('stun:request');
-const { fromCallback } = require('universalify');
-const StunServer = require('../net/dgram-server');
-const StunRequest = require('../message/request');
-const { messageType, eventNames } = require('../lib/constants');
-const { createServer } = require('../net/create-server');
-const { createMessage } = require('../lib/create-message');
+import net from "node:net";
+import { debuglog } from "node:util";
+import StunServer from "./dgram-server.js";
+import StunRequest from "../message/request.js";
+import { messageType, eventNames } from "../lib/constants.js";
+import { createServer } from "./create-server.js";
+import { createMessage } from "../lib/create-message.js";
+import { tlsRequest } from "./tls-request.js";
 
-module.exports = {
-  request: fromCallback(request),
-};
+const debug = debuglog("stun");
+
+export { request };
 
 /**
  * @typedef {Object} RequestOptions
- * @property {StunServer} [server]
- * @property {dgram.Socket} [socket]
- * @property {StunRequest} [message]
- * @property {number} [timeout] Initial RTO.
- * @property {number} [maxTimeout] Maximal RTO.
- * @property {number} [retries] Maximal the number of retries.
+ * @property {StunServer} [server] - Existing StunServer to reuse.
+ * @property {import("node:dgram").Socket} [socket] - Existing UDP socket to bind.
+ * @property {StunRequest} [message] - Custom STUN message to send.
+ * @property {number} [timeout] - Initial RTO in ms (default 500).
+ * @property {number} [maxTimeout] - Maximum RTO in ms (default Infinity).
+ * @property {number} [retries] - Maximum retry count (default 6).
+ * @property {boolean} [rejectUnauthorized] - `stuns:` only. Reject untrusted certificates (default true).
+ * @property {string | Buffer} [ca] - `stuns:` only. Extra CA certificate(s) to trust.
  */
+
+const kRm = 16;
 
 const defaultRetryOptions = {
   retries: 6,
@@ -29,139 +34,126 @@ const defaultRetryOptions = {
 };
 
 /**
- * Send a stun binding request to resolve ip address.
  * @param {string} url
  * @param {RequestOptions} [options]
- * @param {Function} callback
+ * @returns {Promise<StunResponse>}
  */
-function request(url, options = {}, callback) {
-  if (typeof options === 'function') {
-    callback = options;
-    options = {};
-  }
-
-  // if no proto, prepend stun://
+async function request(url, options = {}) {
   const { port, protocol, hostname } = new URL(/:\/\//.test(url) ? url : `stun://${url}`);
 
-  if (protocol !== 'stun:') {
-    process.nextTick(callback, new Error(`Invalid protocol '${protocol}'`));
-    return;
+  if (protocol !== "stun:" && protocol !== "stuns:") {
+    throw new Error(`Invalid protocol '${protocol}'`);
   }
 
-  debug('start request to %s:%s', hostname, port || 3478);
+  const message =
+    options.message instanceof StunRequest
+      ? options.message
+      : createMessage(messageType.BINDING_REQUEST);
 
-  let server;
-  let message;
-  let externalServer = false;
-
-  if (options.server instanceof StunServer) {
-    debug('use external server');
-    server = options.server;
-    externalServer = true;
-  } else {
-    debug('create server');
-    const { socket } = options;
-    server = createServer({ type: 'udp4', socket });
-  }
-
-  if (options.message instanceof StunRequest) {
-    debug('use external message');
-    message = options.message;
-  } else {
-    debug('create BINDING_REQUEST message');
-    message = createMessage(messageType.BINDING_REQUEST);
-  }
-
-  const retrier = () => {
-    debug('send message');
-    server.send(message, port || 3478, hostname);
-  };
-
-  const retryOptions = Object.assign({}, defaultRetryOptions, options);
-  const done = retry(retrier, retryOptions, (error, result) => {
-    cleanup();
-    process.nextTick(callback, error, result);
-  });
-
-  server.on(eventNames.EVENT_BINDING_RESPONSE, onResponse);
-  server.on('error', onError);
-
-  /**
-   * Error handler.
-   * @param {Error} error
-   */
-  function onError(error) {
-    // check stun err for transation
-
-    debug('got stun error %s', error.message);
-    done(error);
-  }
-
-  /**
-   * Handle incoming binding_response messages.
-   * @param {StunResponse} response
-   */
-  function onResponse(response) {
-    debug('got response');
-    if (Buffer.compare(message.transactionId, response.transactionId) !== 0) {
-      debug('invalid transaction id, skip');
-      return;
+  if (protocol === "stuns:") {
+    if (net.isIP(hostname.replace(/^\[|\]$/g, ""))) {
+      throw new Error("stuns: requires a host name, not an IP address");
     }
 
-    debug('success');
-    done(null, response);
+    const tlsPort = Number(port) || 5349;
+    debug("start stuns: request to %s:%s", hostname, tlsPort);
+    return tlsRequest(hostname, tlsPort, message, options);
   }
 
-  /**
-   * Remove request's handlers.
-   */
-  function cleanup() {
-    debug('clean up');
-    server.removeListener('error', onError);
-    server.removeListener(eventNames.EVENT_BINDING_RESPONSE, onResponse);
+  const externalServer = options.server instanceof StunServer;
+  const server = externalServer
+    ? options.server
+    : createServer({ type: "udp4", socket: options.socket });
 
+  debug(externalServer ? "use external server" : "create server");
+  debug(
+    options.message instanceof StunRequest
+      ? "use external message"
+      : "create BINDING_REQUEST message",
+  );
+  debug("start request to %s:%s", hostname, port || 3478);
+
+  const retryOptions = { ...defaultRetryOptions, ...options };
+
+  try {
+    return await sendWithRetry(server, message, Number(port) || 3478, hostname, retryOptions);
+  } finally {
     if (!externalServer) {
-      debug('close server');
+      debug("close server");
       server.close();
     }
   }
 }
 
 /**
- *
- * @param {Function} fn
+ * @param {StunServer} server
+ * @param {StunRequest} message
+ * @param {number} port
+ * @param {string} hostname
  * @param {Object} options
- * @param {number} options.timeout Initial RTO.
- * @param {number} options.maxTimeout Maximal RTO.
- * @param {number} options.retries Maximal the number of retries.
- * @param {Function} callback
- * @returns {Function}
+ * @returns {Promise<StunResponse>}
+ */
+function sendWithRetry(server, message, port, hostname, options) {
+  return new Promise((resolve, reject) => {
+    const retrier = () => {
+      debug("send message");
+      server.send(message, port, hostname);
+    };
+
+    const done = retry(retrier, options, (error, result) => {
+      cleanup();
+      if (error) reject(error);
+      else resolve(result);
+    });
+
+    server.on(eventNames.EVENT_BINDING_RESPONSE, onResponse);
+    server.on("error", onError);
+
+    function onError(error) {
+      debug("got stun error %s", error.message);
+      done(error);
+    }
+
+    function onResponse(response) {
+      debug("got response");
+      if (Buffer.compare(message.transactionId, response.transactionId) !== 0) {
+        debug("invalid transaction id, skip");
+        return;
+      }
+      debug("success");
+      done(null, response);
+    }
+
+    function cleanup() {
+      debug("clean up");
+      server.removeListener("error", onError);
+      server.removeListener(eventNames.EVENT_BINDING_RESPONSE, onResponse);
+    }
+  });
+}
+
+/**
+ * @param {Function} fn - Function to call on each attempt.
+ * @param {Object} options
+ * @param {number} options.timeout - Initial RTO in ms.
+ * @param {number} options.maxTimeout - Maximum RTO in ms.
+ * @param {number} options.retries - Maximum number of retries.
+ * @param {Function} callback - Called with (error, result) when done.
+ * @returns {Function} done — call to cancel and deliver an early result.
  */
 function retry(fn, options, callback) {
   let handle;
-  debug('retry options %o', options);
+  debug("retry options %o", options);
 
-  /**
-   * Clean up.
-   * @param {Error} error
-   * @param {Object} result
-   */
   function done(error, result) {
-    if (handle) {
-      clearTimeout(handle);
-    }
-
-    debug('done');
+    if (handle) clearTimeout(handle);
+    debug("done");
     callback(error, result);
   }
 
-  /**
-   * Runner.
-   * @param {number} count
-   */
   function attempt(count) {
     const next = () => {
-      debug('attempt %s', count);
+      debug("attempt %s", count);
       fn();
       attempt(count + 1);
     };
@@ -171,14 +163,14 @@ function retry(fn, options, callback) {
       return;
     }
 
-    const retries = count - 1;
-    const rto = options.timeout << retries;
+    const rto =
+      count > options.retries ? options.timeout * kRm : options.timeout * 2 ** (count - 1);
     const timeout = Math.min(rto, options.maxTimeout);
-    debug('start timer %s (rto = %s)', timeout, rto);
+    debug("start timer %s (rto = %s)", timeout, rto);
 
     if (count > options.retries) {
-      debug('max retries %s / %s', retries, options.retries);
-      handle = setTimeout(() => done(new Error('timeout')), timeout);
+      debug("max retries %s / %s", count - 1, options.retries);
+      handle = setTimeout(() => done(new Error("timeout")), timeout);
     } else {
       handle = setTimeout(next, timeout);
     }

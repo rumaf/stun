@@ -1,19 +1,39 @@
 {
   "name": "stun",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Session Traversal Utilities for NAT (STUN) client and server.",
+  "type": "module",
   "main": "src/index.js",
+  "types": "types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./package.json": "./package.json"
+  },
   "scripts": {
-    "lint": "npx eslint .",
-    "lint-fix": "npx eslint --fix .",
-    "cover": "npx jest --coverage",
-    "test": "npm run lint && npx jest",
-    "test-ci": "npm run lint && npm run cover"
+    "lint": "oxlint --deny-warnings .",
+    "lint-fix": "oxlint --fix .",
+    "fmt": "oxfmt src test examples",
+    "fmt-check": "oxfmt --check src test examples",
+    "check": "npm run lint && npm run fmt-check",
+    "test": "node --test \"test/**/*.js\"",
+    "cover": "node --test --experimental-test-coverage \"test/**/*.js\"",
+    "test:online": "STUN_ONLINE=1 node --test test/online.js",
+    "build:types": "tsc -p .",
+    "test:types": "npm run build:types && tsc -p test/types",
+    "prepack": "npm run build:types"
   },
   "bin": "./src/cli.js",
+  "files": [
+    "src",
+    "types",
+    "CHANGELOG.md"
+  ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/nodertc/stun.git"
+    "url": "git+https://github.com/rumaf/stun.git"
   },
   "keywords": [
     "webrtc",
@@ -26,49 +46,20 @@
   "author": "Dmitry Tsvettsikh <me@reklatsmasters.com>",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/nodertc/stun/issues"
+    "url": "https://github.com/rumaf/stun/issues"
   },
-  "homepage": "https://github.com/nodertc/stun#readme",
-  "devDependencies": {
-    "eslint": "^10.16.0",
-    "eslint-plugin-prettier": "^5.5.7",
-    "jest": "^30.5.2",
-    "prettier": "^3.10.2"
-  },
+  "homepage": "https://github.com/rumaf/stun#readme",
   "dependencies": {
-    "binary-data": "^0.6.0",
-    "buffer-xor": "^2.0.2",
-    "debug": "^4.4.3",
-    "ip": "^2.0.1",
-    "ip2buf": "^2.0.0",
-    "is-stun": "^2.0.0",
-    "minimist": "^1.2.8",
-    "turbo-crc32": "^1.0.1",
-    "universalify": "^2.0.1"
+    "binary-data": "0.6.0",
+    "ip2buf": "2.0.0"
   },
   "engines": {
-    "node": ">=18.0"
+    "node": ">=22.12"
   },
-  "jest": {
-    "modulePaths": [
-      "<rootDir>",
-      "<rootDir>/src"
-    ],
-    "testMatch": [
-      "**/test/**/*.js"
-    ],
-    "testPathIgnorePatterns": [
-      "<rootDir>/node_modules/"
-    ],
-    "coverageDirectory": "<rootDir>/coverage",
-    "collectCoverageFrom": [
-      "**/src/*.js",
-      "!**/src/cli.js",
-      "**/src/**/*.js"
-    ],
-    "coveragePathIgnorePatterns": [
-      "<rootDir>/node_modules/"
-    ],
-    "cacheDirectory": ".jest-cache"
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
+    "typescript": "5.9.3"
   }
 }

@@ -1,28 +1,27 @@
-'use strict';
-
+import binaryData from "binary-data";
 const {
   encode,
   types: { buffer },
-} = require('binary-data');
-const constants = require('../lib/constants');
-const StunAttribute = require('./stun-attribute');
-
-const kValue = Symbol('kValue');
+} = binaryData;
+import * as constants from "../lib/constants.js";
+import StunAttribute from "./stun-attribute.js";
 
 /**
  * This class implements STUN attribute for strings and buffers.
  */
-module.exports = class StunByteStringAttribute extends StunAttribute {
+export default class StunByteStringAttribute extends StunAttribute {
+  #value;
+
   /**
    * @class StunByteStringAttribute
    * @param {number} type Attribute type.
    * @param {string|Buffer} value
    * @param {string} encoding
    */
-  constructor(type, value, encoding = 'utf8') {
+  constructor(type, value, encoding = "utf8") {
     super(type);
 
-    this[kValue] = null;
+    this.#value = null;
     this.setValue(value, encoding);
   }
 
@@ -40,7 +39,7 @@ module.exports = class StunByteStringAttribute extends StunAttribute {
    * Get attribute value.
    */
   get value() {
-    return this[kValue];
+    return this.#value;
   }
 
   /**
@@ -55,16 +54,16 @@ module.exports = class StunByteStringAttribute extends StunAttribute {
    * Set attribute value.
    * @param {string|Buffer} value
    * @param {string} encoding
-   * @returns {bool}
+   * @returns {boolean}
    */
-  setValue(value, encoding = 'utf8') {
+  setValue(value, encoding = "utf8") {
     if (Buffer.isBuffer(value)) {
-      this[kValue] = value;
+      this.#value = value;
       return true;
     }
 
-    if (typeof value === 'string') {
-      this[kValue] = Buffer.from(value, encoding);
+    if (typeof value === "string") {
+      this.#value = Buffer.from(value, encoding);
       return true;
     }
 
@@ -73,8 +72,8 @@ module.exports = class StunByteStringAttribute extends StunAttribute {
 
   /**
    * @private
-   * @param {EncodeStream} encodeStream
-   * @returns {bool}
+   * @param {object} encodeStream
+   * @returns {boolean}
    */
   write(encodeStream) {
     if (!this.value) {
@@ -84,4 +83,4 @@ module.exports = class StunByteStringAttribute extends StunAttribute {
     encode(this.value, encodeStream, buffer(this.value.length));
     return true;
   }
-};
+}

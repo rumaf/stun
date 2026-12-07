@@ -1,11 +1,8 @@
-'use strict';
-
-const Emitter = require('events');
-const isStun = require('is-stun');
-const StunRequest = require('../message/request');
-const decode = require('../message/decode');
-const constants = require('../lib/constants');
-const { StunMessageError, StunResponseError } = require('../lib/errors');
+import Emitter from "node:events";
+import StunRequest from "../message/request.js";
+import decode from "../message/decode.js";
+import * as constants from "../lib/constants.js";
+import { StunMessageError, StunResponseError } from "../lib/errors.js";
 
 const {
   eventNames: {
@@ -21,38 +18,36 @@ const isStunIndication = 0x010;
 const isStunSuccessResponse = 0x100;
 const isStunErrorResponse = 0x110;
 
-const kSocket = Symbol('kSocket');
-const kHandleMessage = Symbol('kHandleMessage');
-const kHandleClose = Symbol('kHandleClose');
-const kHandleListening = Symbol('kHandleListening');
-const kClosed = Symbol('kClosed');
-const kOnMessage = Symbol('kOnMessage');
-
 // This class imlplements a STUN server.
-module.exports = class StunServer extends Emitter {
+export default class StunServer extends Emitter {
+  #socket;
+  #handleMessage;
+  #handleClose;
+  #handleListening;
+
   /**
    * @class StunServer
-   * @param {dgram.Socket} socket
+   * @param {import("node:dgram").Socket} socket
    */
   constructor(socket) {
     super();
 
-    this[kSocket] = socket;
-    this[kHandleMessage] = this[kOnMessage].bind(this);
-    this[kHandleClose] = this.close.bind(this);
-    this[kHandleListening] = () => this.emit('listening');
+    this.#socket = socket;
+    this.#handleMessage = this.#onMessage.bind(this);
+    this.#handleClose = this.close.bind(this);
+    this.#handleListening = () => this.emit("listening");
 
-    socket.on('message', this[kHandleMessage]);
-    socket.once('close', this[kHandleClose]);
-    socket.once('listening', this[kHandleListening]);
+    socket.on("message", this.#handleMessage);
+    socket.once("close", this.#handleClose);
+    socket.once("listening", this.#handleListening);
   }
 
   /**
    * @private
    * @returns {boolean}
    */
-  get [kClosed]() {
-    return this[kSocket] === null;
+  get #closed() {
+    return this.#socket === null;
   }
 
   /**
@@ -65,11 +60,10 @@ module.exports = class StunServer extends Emitter {
 
     try {
       stunMessage = decode(message);
-    } catch (_) {
-      this.emit('error', new StunMessageError(message, rinfo));
+    } catch {
+      this.emit("error", new StunMessageError(message, rinfo));
       return;
     }
-
 
     switch (stunMessage.type & constants.kStunTypeMask) {
       case isStunRequest:
@@ -83,9 +77,7 @@ module.exports = class StunServer extends Emitter {
         break;
       case isStunErrorResponse:
         this.emit(EVENT_BINDING_ERROR_RESPONSE, stunMessage, rinfo);
-        this.emit('error', new StunResponseError(stunMessage, rinfo));
-        break;
-      default:
+        this.emit("error", new StunResponseError(stunMessage, rinfo));
         break;
     }
   }
@@ -95,8 +87,12 @@ module.exports = class StunServer extends Emitter {
    * @param {Buffer} message
    * @param {Object} rinfo
    */
-  [kOnMessage](message, rinfo) {
-    if (!isStun(message)) {
+  #onMessage(message, rinfo) {
+    if (
+      message.length < 20 ||
+      message[0] > 3 ||
+      message.readUInt32BE(4) !== constants.kStunMagicCookie
+    ) {
       return;
     }
 
@@ -110,16 +106,16 @@ module.exports = class StunServer extends Emitter {
    * @param {Function} [callback]
    */
   listen(port, address, callback) {
-    if (typeof address === 'function') {
+    if (typeof address === "function") {
       callback = address;
       address = undefined;
     }
 
-    if (typeof callback === 'function') {
-      this.once('listening', callback);
+    if (typeof callback === "function") {
+      this.once("listening", callback);
     }
 
-    this[kSocket].bind(port, address);
+    this.#socket.bind(port, address);
   }
 
   /**
@@ -129,10 +125,10 @@ module.exports = class StunServer extends Emitter {
    * @param {number} port Remote port.
    * @param {string} address Remote address.
    * @param {Function} [callback]
-   * @returns {bool}
+   * @returns {boolean}
    */
   send(request, port, address, callback) {
-    if (this[kClosed]) {
+    if (this.#closed) {
       return false;
     }
 
@@ -140,7 +136,7 @@ module.exports = class StunServer extends Emitter {
       return false;
     }
 
-    this[kSocket].send(request.toBuffer(), port, address, callback);
+    this.#socket.send(request.toBuffer(), port, address, callback);
     return true;
   }
 
@@ -148,15 +144,15 @@ module.exports = class StunServer extends Emitter {
    * Close a STUN server.
    */
   close() {
-    if (this[kClosed]) {
+    if (this.#closed) {
       return;
     }
 
-    this[kSocket].removeListener('message', this[kHandleMessage]);
-    this[kSocket].removeListener('close', this[kHandleClose]);
-    this[kSocket].removeListener('listening', this[kHandleListening]);
+    this.#socket.removeListener("message", this.#handleMessage);
+    this.#socket.removeListener("close", this.#handleClose);
+    this.#socket.removeListener("listening", this.#handleListening);
 
-    this[kSocket] = null;
-    this.emit('close');
+    this.#socket = null;
+    this.emit("close");
   }
-};
+}

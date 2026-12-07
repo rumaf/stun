@@ -1,16 +1,13 @@
-'use strict';
+import binary from "binary-data";
+import StunResponse from "./response.js";
+import { StunMessagePacket } from "../lib/protocol.js";
+import * as attributes from "../lib/attributes.js";
+import { kStunMagicCookie } from "../lib/constants.js";
 
-const binary = require('binary-data');
-const StunResponse = require('./response');
-const { StunMessagePacket } = require('../lib/protocol');
-const attributes = require('../lib/attributes');
+const STUN_MIN_LENGTH = 20;
+const STUN_MAX_LENGTH = 0xffff;
 
-const kMessageType = Symbol.for('kMessageType');
-const kTransactionId = Symbol.for('kTransctionId');
-const kCookie = Symbol.for('kCookie');
-const kAttributes = Symbol.for('kAttributes');
-
-module.exports = decode;
+export default decode;
 
 /**
  * Decode the Buffer into the StunResponse.
@@ -18,16 +15,22 @@ module.exports = decode;
  * @returns {StunResponse}
  */
 function decode(message) {
+  if (message.length < STUN_MIN_LENGTH || message.length > STUN_MAX_LENGTH) {
+    throw new RangeError("Invalid STUN message length");
+  }
+
+  if (message.readUInt32BE(4) !== kStunMagicCookie) {
+    throw new Error("Invalid STUN magic cookie");
+  }
+
   const packet = binary.decode(message, StunMessagePacket);
 
   const response = new StunResponse();
 
-  response[kMessageType] = packet.header.type;
-  response[kTransactionId] = packet.header.transaction;
-  response[kCookie] = packet.header.cookie;
+  response._initHeader(packet.header);
 
-  response[kAttributes] = packet.attributes.map((attribute) =>
-    attributes.parse(attribute, response)
+  response._attributes = packet.attributes.map((attribute) =>
+    attributes.parse(attribute, response),
   );
 
   return response;

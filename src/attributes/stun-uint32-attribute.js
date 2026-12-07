@@ -1,20 +1,19 @@
-'use strict';
-
+import binaryData from "binary-data";
 const {
   encode,
   types: { uint32be },
-} = require('binary-data');
-const constants = require('../lib/constants');
-const StunAttribute = require('./stun-attribute');
+} = binaryData;
+import * as constants from "../lib/constants.js";
+import StunAttribute from "./stun-attribute.js";
 
 const MAX_UINT32 = -1 >>> 0;
-
-const kValue = Symbol('kValue');
 
 /**
  * This class implements STUN attribute for UInt32 numbers.
  */
-module.exports = class StunUInt32Attribute extends StunAttribute {
+export default class StunUInt32Attribute extends StunAttribute {
+  #value;
+
   /**
    * @class StunUInt32Attribute
    * @param {number} type Attribute type.
@@ -23,7 +22,7 @@ module.exports = class StunUInt32Attribute extends StunAttribute {
   constructor(type, value) {
     super(type);
 
-    this[kValue] = 0;
+    this.#value = 0;
     this.setValue(value);
   }
 
@@ -41,7 +40,7 @@ module.exports = class StunUInt32Attribute extends StunAttribute {
    * Get attribute value.
    */
   get value() {
-    return this[kValue];
+    return this.#value;
   }
 
   /**
@@ -55,11 +54,11 @@ module.exports = class StunUInt32Attribute extends StunAttribute {
   /**
    * Set attribute value.
    * @param {number} value
-   * @returns {bool}
+   * @returns {boolean}
    */
   setValue(value) {
     if (Number.isSafeInteger(value) && value >= 0 && value <= MAX_UINT32) {
-      this[kValue] = value;
+      this.#value = value;
       return true;
     }
 
@@ -68,11 +67,11 @@ module.exports = class StunUInt32Attribute extends StunAttribute {
 
   /**
    * @private
-   * @param {EncodeStream} encodeStream
-   * @returns {bool}
+   * @param {object} encodeStream
+   * @returns {boolean}
    */
   write(encodeStream) {
     encode(this.value, encodeStream, uint32be);
     return true;
   }
-};
+}

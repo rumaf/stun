@@ -1,17 +1,17 @@
-'use strict';
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import encode from "../../src/message/encode.js";
+import { messageType, attributeType } from "../../src/lib/constants.js";
+import StunRequest from "../../src/message/request.js";
+import StunResponse from "../../src/message/response.js";
+import * as attributes from "../../src/lib/attributes.js";
 
-const encode = require('message/encode');
-const { messageType, attributeType } = require('lib/constants');
-const StunRequest = require('message/request');
-const StunResponse = require('message/response');
-const attributes = require('lib/attributes');
-
-test('should encode request', () => {
+test("should encode request", () => {
   const message = new StunRequest();
 
   message.setType(messageType.BINDING_REQUEST);
-  message.setTransactionId(Buffer.from('d00558707bb8cc6a633a9df7', 'hex'));
-  message.addAttribute(attributeType.XOR_MAPPED_ADDRESS, '192.168.1.35', 63524);
+  message.setTransactionId(Buffer.from("d00558707bb8cc6a633a9df7", "hex"));
+  message.addAttribute(attributeType.XOR_MAPPED_ADDRESS, "192.168.1.35", 63524);
 
   const expectedBuffer = Buffer.from([
     0, 0x01 /* Type */, 0, 12 /* Length */, 0x21, 0x12, 0xa4, 0x42 /* Cookie */, 0xd0, 0x05, 0x58,
@@ -20,23 +20,19 @@ test('should encode request', () => {
     0x36 /* Port */, 0xe1, 0xba, 0xa5, 0x61 /* Ip */,
   ]);
 
-  expect(encode(message)).toEqual(expectedBuffer);
+  assert.deepEqual(encode(message), expectedBuffer);
 });
 
-test('should encode response', () => {
+test("should encode response", () => {
   const message = new StunResponse();
 
-  const kMessageType = Symbol.for('kMessageType');
-  const kTransactionId = Symbol.for('kTransctionId');
-  const kAttributes = Symbol.for('kAttributes');
+  message._type = messageType.BINDING_REQUEST;
+  message._transactionId = Buffer.from("d00558707bb8cc6a633a9df7", "hex");
 
-  message[kMessageType] = messageType.BINDING_REQUEST;
-  message[kTransactionId] = Buffer.from('d00558707bb8cc6a633a9df7', 'hex');
-
-  const attribute = attributes.create(attributeType.XOR_MAPPED_ADDRESS, '192.168.1.35', 63524);
+  const attribute = attributes.create(attributeType.XOR_MAPPED_ADDRESS, "192.168.1.35", 63524);
   attribute.setOwner(message);
 
-  message[kAttributes].push(attribute);
+  message._attributes.push(attribute);
 
   const expectedBuffer = Buffer.from([
     0, 0x01 /* Type */, 0, 12 /* Length */, 0x21, 0x12, 0xa4, 0x42 /* Cookie */, 0xd0, 0x05, 0x58,
@@ -45,5 +41,5 @@ test('should encode response', () => {
     0x36 /* Port */, 0xe1, 0xba, 0xa5, 0x61 /* Ip */,
   ]);
 
-  expect(encode(message)).toEqual(expectedBuffer);
+  assert.deepEqual(encode(message), expectedBuffer);
 });

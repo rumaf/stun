@@ -1,7 +1,5 @@
-'use strict';
-
-const StunMessage = require('./message');
-const { attributeType } = require('../lib/constants');
+import StunMessage from "./message.js";
+import { attributeType } from "../lib/constants.js";
 
 /**
  * Get a value of an attribute of the message.
@@ -12,7 +10,7 @@ const { attributeType } = require('../lib/constants');
 function getAttribute(message, type) {
   const attribute = message.getAttribute(type);
 
-  if (typeof attribute !== 'undefined') {
+  if (typeof attribute !== "undefined") {
     return attribute.value;
   }
 }
@@ -47,7 +45,7 @@ function getStringAttribute(message, type) {
 /**
  * This class implements incoming STUN messages.
  */
-module.exports = class StunResponse extends StunMessage {
+export default class StunResponse extends StunMessage {
   /**
    * Get MAPPED_ADDRESS attribute.
    * @returns {AddressType}
@@ -133,11 +131,7 @@ module.exports = class StunResponse extends StunMessage {
    * @returns {number}
    */
   getFingerprint() {
-    const attribute = getAttribute(this, attributeType.FINGERPRINT);
-
-    if (typeof attribute === 'number') {
-      return attribute.value >>> 0;
-    }
+    return getAttribute(this, attributeType.FINGERPRINT);
   }
 
   /**
@@ -145,11 +139,7 @@ module.exports = class StunResponse extends StunMessage {
    * @returns {number}
    */
   getPriority() {
-    const attribute = getAttribute(this, attributeType.PRIORITY);
-
-    if (typeof attribute === 'number') {
-      return attribute.value >> 0;
-    }
+    return getAttribute(this, attributeType.PRIORITY);
   }
 
   /**
@@ -167,4 +157,39 @@ module.exports = class StunResponse extends StunMessage {
   getIceControlling() {
     return getAttribute(this, attributeType.ICE_CONTROLLING);
   }
-};
+
+  /**
+   * @returns {Buffer}
+   */
+  getMessageIntegritySha256() {
+    return getAttribute(this, attributeType.MESSAGE_INTEGRITY_SHA256);
+  }
+
+  /**
+   * @returns {Buffer} 32-byte SHA-256 hash of "username:realm".
+   */
+  getUserhash() {
+    return getAttribute(this, attributeType.USERHASH);
+  }
+
+  /**
+   * @returns {{ algorithm: number, params: Buffer }|undefined}
+   */
+  getPasswordAlgorithm() {
+    return getAttribute(this, attributeType.PASSWORD_ALGORITHM);
+  }
+
+  /**
+   * @returns {Array<{algorithm: number, params: Buffer}>|undefined}
+   */
+  getPasswordAlgorithms() {
+    return getAttribute(this, attributeType.PASSWORD_ALGORITHMS);
+  }
+
+  /**
+   * @returns {string|undefined}
+   */
+  getAlternateDomain() {
+    return getStringAttribute(this, attributeType.ALTERNATE_DOMAIN);
+  }
+}

@@ -1,40 +1,35 @@
-'use strict';
+/** @typedef {import("../attributes/stun-attribute.js").default} StunAttribute */
 
-const crypto = require('crypto');
-const crc32 = require('turbo-crc32/crc32');
+import crypto from "node:crypto";
+import { crc32 } from "node:zlib";
+import binaryData from "binary-data";
 const {
   createEncodeStream,
   encode,
   encodingLength,
   types: { array },
-} = require('binary-data');
-const StunMessage = require('./message');
-const constants = require('../lib/constants');
-const attributes = require('../lib/attributes');
-const { StunMessagePacket, StunAttributePacket } = require('../lib/protocol');
+} = binaryData;
+import StunMessage from "./message.js";
+import * as constants from "../lib/constants.js";
+import * as attributes from "../lib/attributes.js";
+import { integrityInput } from "../lib/util.js";
+import { StunMessagePacket, StunAttributePacket } from "../lib/protocol.js";
 
 const {
   attributeType,
   messageType,
   kStunFingerprintXorValue,
   kStunFingerprintLength,
-  kStunMessageIntegrityLength,
+  kStunMessageIntegritySha256Size,
   kStunTransactionIdLength,
   kStunMessageIntegritySize,
-  kStunLegacyTransactionIdLength,
 } = constants;
 
-const kMessageType = Symbol.for('kMessageType');
-const kTransactionId = Symbol.for('kTransctionId');
-const kCookie = Symbol.for('kCookie');
-const kAttributes = Symbol.for('kAttributes');
-
 const EMPTY_MESSAGE_INTEGRITY = Buffer.alloc(kStunMessageIntegritySize, 0);
+const EMPTY_MESSAGE_INTEGRITY_SHA256 = Buffer.alloc(kStunMessageIntegritySha256Size, 0);
 
 const toUInt32 = (x) => x >>> 0;
-const MAX_INT32 = 0x7fffffff;
-const MIN_INT32 = -2147483648;
-const isINT32 = (v) => v <= MAX_INT32 && v >= MIN_INT32;
+const isUINT32 = (v) => v >= 0 && v <= 0xffffffff;
 
 /**
  * This class implements outgoing STUN messages.
@@ -45,7 +40,7 @@ class StunRequest extends StunMessage {
    * @param {number} type - A message type, see constants.
    */
   setType(type) {
-    this[kMessageType] = Number(type);
+    this._type = Number(type);
   }
 
   /**
@@ -58,7 +53,7 @@ class StunRequest extends StunMessage {
       return false;
     }
 
-    this[kTransactionId] = transactionId;
+    this._transactionId = transactionId;
     return true;
   }
 
@@ -73,14 +68,14 @@ class StunRequest extends StunMessage {
     attribute.setOwner(this);
 
     /** @type {StunAttribute[]} */
-    const attribute_ = this[kAttributes];
+    const list = this._attributes;
 
     // It should be one unique attribute type per message.
     if (this.hasAttribute(type)) {
       return undefined;
     }
 
-    attribute_.push(attribute);
+    list.push(attribute);
     return attribute;
   }
 
@@ -90,34 +85,14 @@ class StunRequest extends StunMessage {
    * @returns {boolean} The result of an operation.
    */
   removeAttribute(type) {
-    /** @type {StunAttribute[]} */
-    const attribute_ = this[kAttributes];
+    const index = this._attributes.findIndex((attribute) => attribute.type === type);
 
-    const index = attribute_.findIndex((attribute) => attribute.type === type);
-
-    switch (index) {
-      case -1:
-        return undefined;
-      case 0:
-        return attribute_.shift();
-      case attribute_.length - 1:
-        return attribute_.pop();
-      default:
-        break;
+    if (index === -1) {
+      return undefined;
     }
 
-    const next = new Array(attribute_.length - 1);
-    const attribute = attribute_[index];
-
-    for (let j = 0, offset = 0; j < next.length; ++j) {
-      if (index === j) {
-        offset = 1;
-      }
-
-      next[j] = attribute_[j + offset];
-    }
-
-    this[kAttributes] = next;
+    const attribute = this._attributes[index];
+    this._attributes = this._attributes.toSpliced(index, 1);
     return attribute;
   }
 
@@ -157,10 +132,10 @@ class StunRequest extends StunMessage {
    * @returns {boolean}
    */
   addUsername(username) {
-    if (username.length > 513) {
+    if (Buffer.byteLength(username) > 512) {
       throw new Error(
-        'Username should be less than 513 bytes, see' +
-        ' https://tools.ietf.org/html/rfc5389#section-15.3'
+        "Username should be less than 513 bytes, see" +
+          " https://www.rfc-editor.org/rfc/rfc8489.html#section-14.3",
       );
     }
     return this.addAttribute(attributeType.USERNAME, username);
@@ -181,19 +156,18 @@ class StunRequest extends StunMessage {
     // value MUST be between 0 and 99.
     if (code < 300 || code > 699) {
       throw new Error(
-        'Error code should between 300 - 699, see https://tools.ietf.org/html/rfc5389#section-15.6'
+        "Error code should between 300 - 699, see https://www.rfc-editor.org/rfc/rfc8489.html#section-14.8",
       );
     }
 
     if (reason && reason.length > 128) {
       throw new Error(
-        'The reason phrase MUST be a UTF-8 encoded sequence of less than 128 characters'
+        "The reason phrase MUST be a UTF-8 encoded sequence of less than 128 characters",
       );
     }
 
     // Set default error reason for standart error codes.
     if (!reason && constants.errorNames.has(code)) {
-
       reason = constants.errorReason[constants.errorNames.get(code)];
     }
 
@@ -235,13 +209,13 @@ class StunRequest extends StunMessage {
 
   /**
    * Add UNKNOWN-ATTRIBUTES attribute.
-   * @param {number[]} attributes_ List of an unknown attributes.
+   * @param {number[]} attributeList List of an unknown attributes.
    * @returns {boolean}
    */
-  addUnknownAttributes(attributes_) {
+  addUnknownAttributes(attributeList) {
     assertErrorType(this.type);
 
-    return this.addAttribute(attributeType.UNKNOWN_ATTRIBUTES, attributes_);
+    return this.addAttribute(attributeType.UNKNOWN_ATTRIBUTES, attributeList);
   }
 
   /**
@@ -250,24 +224,84 @@ class StunRequest extends StunMessage {
    * @returns {boolean} The result of an operation.
    */
   addMessageIntegrity(key) {
+    return this.#addIntegrity(
+      attributeType.MESSAGE_INTEGRITY,
+      EMPTY_MESSAGE_INTEGRITY,
+      "sha1",
+      key,
+    );
+  }
+
+  /**
+   * @param {string|Buffer} key HMAC key.
+   * @returns {boolean} The result of an operation.
+   */
+  addMessageIntegritySha256(key) {
+    return this.#addIntegrity(
+      attributeType.MESSAGE_INTEGRITY_SHA256,
+      EMPTY_MESSAGE_INTEGRITY_SHA256,
+      "sha256",
+      key,
+    );
+  }
+
+  /**
+   * @param {number} type
+   * @param {Buffer} placeholder
+   * @param {string} algorithm
+   * @param {string|Buffer} key
+   * @returns {boolean}
+   */
+  #addIntegrity(type, placeholder, algorithm, key) {
     if (!key) {
       return false;
     }
 
-    const attributeIntegrity = this.addAttribute(
-      attributeType.MESSAGE_INTEGRITY,
-      EMPTY_MESSAGE_INTEGRITY
-    );
-    const message = this.toBuffer();
+    const attribute = this.addAttribute(type, placeholder);
+    const input = integrityInput(this.toBuffer(), type);
 
-    if (message.length === 0) {
-      return false;
+    return attribute.setValue(crypto.createHmac(algorithm, key).update(input).digest());
+  }
+
+  /**
+   * @param {string} username
+   * @param {string} realm
+   * @returns {StunAttribute|undefined}
+   */
+  addUserhash(username, realm) {
+    if (typeof username !== "string" || typeof realm !== "string") {
+      throw new TypeError("username and realm must be strings");
     }
+    const hash = crypto.createHash("sha256").update(`${username}:${realm}`).digest();
+    return this.addAttribute(attributeType.USERHASH, hash);
+  }
 
-    const hmac = crypto.createHmac('sha1', key);
-    hmac.update(message.slice(0, -kStunMessageIntegrityLength));
+  /**
+   * @param {number} algorithm Algorithm identifier (see constants.passwordAlgorithm).
+   * @param {Buffer} [params] Algorithm parameters (empty for MD5 and SHA-256).
+   * @returns {StunAttribute|undefined}
+   */
+  addPasswordAlgorithm(algorithm, params = Buffer.alloc(0)) {
+    return this.addAttribute(attributeType.PASSWORD_ALGORITHM, algorithm, params);
+  }
 
-    return attributeIntegrity.setValue(hmac.digest());
+  /**
+   * @param {Array<{algorithm: number, params?: Buffer}>} algorithms
+   * @returns {StunAttribute|undefined}
+   */
+  addPasswordAlgorithms(algorithms) {
+    return this.addAttribute(attributeType.PASSWORD_ALGORITHMS, algorithms);
+  }
+
+  /**
+   * @param {string} domain FQDN.
+   * @returns {StunAttribute|undefined}
+   */
+  addAlternateDomain(domain) {
+    if (typeof domain !== "string") {
+      throw new TypeError("domain must be a string");
+    }
+    return this.addAttribute(attributeType.ALTERNATE_DOMAIN, domain);
   }
 
   /**
@@ -278,15 +312,8 @@ class StunRequest extends StunMessage {
   addFingerprint() {
     const attributeFingerprint = this.addAttribute(attributeType.FINGERPRINT, 0);
     const message = this.toBuffer();
-
-    if (message.length === 0) {
-      return false;
-    }
-
-    const crc32buf = message.slice(0, -kStunFingerprintLength);
-    return attributeFingerprint.setValue(
-      toUInt32(crc32(crc32buf) ^ kStunFingerprintXorValue)
-    );
+    const crc32buf = message.subarray(0, -kStunFingerprintLength);
+    return attributeFingerprint.setValue(toUInt32(crc32(crc32buf) ^ kStunFingerprintXorValue));
   }
 
   /**
@@ -295,8 +322,8 @@ class StunRequest extends StunMessage {
    * @returns {boolean}
    */
   addPriority(priority) {
-    if (!Number.isInteger(priority) || !isINT32(priority)) {
-      throw new TypeError('The argument should be 32-bit integer.');
+    if (!Number.isInteger(priority) || !isUINT32(priority)) {
+      throw new TypeError("The argument should be 32-bit integer.");
     }
 
     return this.addAttribute(attributeType.PRIORITY, priority);
@@ -319,7 +346,7 @@ class StunRequest extends StunMessage {
     assertBindingRequest(this.type);
 
     if (!Buffer.isBuffer(tiebreaker) || tiebreaker.length !== 8) {
-      throw new Error('The content of the attribute shoud be a 64-bit unsigned integer');
+      throw new Error("The content of the attribute shoud be a 64-bit unsigned integer");
     }
 
     return this.addAttribute(attributeType.ICE_CONTROLLED, tiebreaker);
@@ -334,7 +361,7 @@ class StunRequest extends StunMessage {
     assertBindingRequest(this.type);
 
     if (!Buffer.isBuffer(tiebreaker) || tiebreaker.length !== 8) {
-      throw new Error('The content of the attribute shoud be a 64-bit unsigned integer');
+      throw new Error("The content of the attribute shoud be a 64-bit unsigned integer");
     }
 
     return this.addAttribute(attributeType.ICE_CONTROLLING, tiebreaker);
@@ -348,9 +375,9 @@ class StunRequest extends StunMessage {
    */
   write(encodeStream) {
     /** @type {StunAttribute[]} */
-    const attrmap = this[kAttributes];
+    const attrmap = this._attributes;
 
-    const attributes_ = attrmap.map((attribute) => ({
+    const attributeList = attrmap.map((attribute) => ({
       type: attribute.type,
       value: attribute.toBuffer(),
     }));
@@ -358,11 +385,11 @@ class StunRequest extends StunMessage {
     const packet = {
       header: {
         type: this.type,
-        length: encodingLength(attributes_, array(StunAttributePacket, attributes_.length)),
-        cookie: this[kCookie],
+        length: encodingLength(attributeList, array(StunAttributePacket, attributeList.length)),
+        cookie: this._cookie,
         transaction: this.transactionId,
       },
-      attributes: attributes_,
+      attributes: attributeList,
     };
 
     encode(packet, encodeStream, StunMessagePacket);
@@ -390,11 +417,7 @@ StunRequest.prototype.setTransactionID = StunRequest.prototype.setTransactionId;
  * @returns {boolean} The result of an operation.
  */
 function isValidTransactionId(transactionId) {
-  return (
-    Buffer.isBuffer(transactionId) &&
-    (transactionId.length === kStunTransactionIdLength ||
-      transactionId.length === kStunLegacyTransactionIdLength)
-  );
+  return Buffer.isBuffer(transactionId) && transactionId.length === kStunTransactionIdLength;
 }
 
 /**
@@ -402,8 +425,8 @@ function isValidTransactionId(transactionId) {
  * @param {any} string
  */
 function assert128string(string) {
-  if (typeof string !== 'string' || string.length > 128) {
-    throw new Error('The argument MUST be a UTF-8 encoded sequence of less than 128 characters');
+  if (typeof string !== "string" || string.length > 128) {
+    throw new Error("The argument MUST be a UTF-8 encoded sequence of less than 128 characters");
   }
 }
 
@@ -418,7 +441,7 @@ function assertErrorType(type) {
     type === messageType.REFRESH_ERROR_RESPONSE;
 
   if (!isErrorType) {
-    throw new Error('The attribute should be in ERROR_RESPONSE messages');
+    throw new Error("The attribute should be in ERROR_RESPONSE messages");
   }
 }
 
@@ -428,8 +451,8 @@ function assertErrorType(type) {
  */
 function assertBindingRequest(type) {
   if (type !== messageType.BINDING_REQUEST) {
-    throw new Error('The attribute should present in a Binding request.');
+    throw new Error("The attribute should present in a Binding request.");
   }
 }
 
-module.exports = StunRequest;
+export default StunRequest;
