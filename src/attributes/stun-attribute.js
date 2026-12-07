@@ -1,13 +1,12 @@
-"use strict";
-
-const { createEncodeStream } = require("binary-data");
+import binaryData from "binary-data";
+const { createEncodeStream } = binaryData;
 
 const EMPTY_BUFFER = Buffer.alloc(0);
 
 /**
  * This class implements an abstract STUN attribute.
  */
-module.exports = class StunAttribute {
+export default class StunAttribute {
   #attributeType;
 
   /**
@@ -78,4 +77,4 @@ module.exports = class StunAttribute {
 
     return EMPTY_BUFFER;
   }
-};
+}

@@ -1,6 +1,4 @@
-"use strict";
-
-const stun = require("..");
+import * as stun from "../src/index.js";
 
 (async () => {
   const response = await stun.request("stun.l.google.com:19302", { timeout: 250, retries: 2 });

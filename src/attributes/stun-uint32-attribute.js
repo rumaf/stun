@@ -1,18 +1,17 @@
-"use strict";
-
+import binaryData from "binary-data";
 const {
   encode,
   types: { uint32be },
-} = require("binary-data");
-const constants = require("../lib/constants");
-const StunAttribute = require("./stun-attribute");
+} = binaryData;
+import * as constants from "../lib/constants.js";
+import StunAttribute from "./stun-attribute.js";
 
 const MAX_UINT32 = -1 >>> 0;
 
 /**
  * This class implements STUN attribute for UInt32 numbers.
  */
-module.exports = class StunUInt32Attribute extends StunAttribute {
+export default class StunUInt32Attribute extends StunAttribute {
   #value;
 
   /**
@@ -75,4 +74,4 @@ module.exports = class StunUInt32Attribute extends StunAttribute {
     encode(this.value, encodeStream, uint32be);
     return true;
   }
-};
+}

@@ -1,7 +1,5 @@
-"use strict";
-
-const constants = require("../lib/constants");
-const StunAttribute = require("./stun-attribute");
+import * as constants from "../lib/constants.js";
+import StunAttribute from "./stun-attribute.js";
 
 /**
  * This class implements the RFC 8489 PASSWORD-ALGORITHMS attribute (0x8002).
@@ -21,7 +19,7 @@ const StunAttribute = require("./stun-attribute");
  *   |                Algorithm 2 Parameters (variable)              |
  *   +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
  */
-module.exports = class StunPasswordAlgorithmsAttribute extends StunAttribute {
+export default class StunPasswordAlgorithmsAttribute extends StunAttribute {
   #algorithms;
 
   /**
@@ -107,7 +105,7 @@ module.exports = class StunPasswordAlgorithmsAttribute extends StunAttribute {
 
     return Buffer.concat(parts);
   }
-};
+}
 
 function normalizeEntry({ algorithm, params = Buffer.alloc(0) }) {
   return { algorithm, params: Buffer.isBuffer(params) ? params : Buffer.alloc(0) };

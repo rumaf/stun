@@ -1,9 +1,7 @@
-"use strict";
-
 // Talks to real public servers. Opt in with: STUN_ONLINE=1 npm run test:online
-const { test } = require("node:test");
-const assert = require("node:assert/strict");
-const stun = require("../src");
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import * as stun from "../src/index.js";
 
 const skip = process.env.STUN_ONLINE ? false : "set STUN_ONLINE=1 to run";
 

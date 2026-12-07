@@ -1,9 +1,7 @@
-"use strict";
-
-const { test } = require("node:test");
-const assert = require("node:assert/strict");
-const StunAddressAttribute = require("../../src/attributes/stun-address-attribute");
-const constants = require("../../src/lib/constants");
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import StunAddressAttribute from "../../src/attributes/stun-address-attribute.js";
+import * as constants from "../../src/lib/constants.js";
 
 const type = constants.attributeType.MAPPED_ADDRESS;
 

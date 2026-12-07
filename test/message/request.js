@@ -1,11 +1,9 @@
-"use strict";
-
-const { test, describe } = require("node:test");
-const assert = require("node:assert/strict");
-const constants = require("../../src/lib/constants");
-const StunAttribute = require("../../src/attributes/stun-attribute");
-const decode = require("../../src/message/decode");
-const StunRequest = require("../../src/message/request");
+import { test, describe } from "node:test";
+import assert from "node:assert/strict";
+import * as constants from "../../src/lib/constants.js";
+import StunAttribute from "../../src/attributes/stun-attribute.js";
+import decode from "../../src/message/decode.js";
+import StunRequest from "../../src/message/request.js";
 
 const { attributeValueType, attributeType, messageType, errorReason } = constants;
 

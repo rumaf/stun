@@ -1,20 +1,19 @@
-"use strict";
+/** @typedef {import("./stun-address-attribute.js").default} StunAddressAttribute */
 
-/** @typedef {import("./stun-address-attribute")} StunAddressAttribute */
-
+import binaryData from "binary-data";
 const {
   encode,
   types: { uint16be },
-} = require("binary-data");
-const constants = require("../lib/constants");
-const StunAttribute = require("./stun-attribute");
+} = binaryData;
+import * as constants from "../lib/constants.js";
+import StunAttribute from "./stun-attribute.js";
 
 const MAX_UINT16 = 0xffff;
 
 /**
  * This class implements STUN attribute for uint16 numbers.
  */
-module.exports = class StunUInt16Attribute extends StunAttribute {
+export default class StunUInt16Attribute extends StunAttribute {
   #value;
 
   /**
@@ -77,4 +76,4 @@ module.exports = class StunUInt16Attribute extends StunAttribute {
     encode(this.value, encodeStream, uint16be);
     return true;
   }
-};
+}

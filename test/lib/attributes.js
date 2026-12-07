@@ -1,9 +1,7 @@
-"use strict";
-
-const { test } = require("node:test");
-const assert = require("node:assert/strict");
-const { attributeType, messageType, attributeValueType } = require("../../src/lib/constants");
-const { createMessage } = require("../../src/lib/create-message");
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { attributeType, messageType, attributeValueType } from "../../src/lib/constants.js";
+import { createMessage } from "../../src/lib/create-message.js";
 
 function createTestMessage() {
   const message = createMessage();

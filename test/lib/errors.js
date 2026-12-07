@@ -1,10 +1,8 @@
-"use strict";
-
-const { test } = require("node:test");
-const assert = require("node:assert/strict");
-const { StunMessageError, StunResponseError } = require("../../src/lib/errors");
-const { messageType } = require("../../src/lib/constants");
-const { createMessage } = require("../../src/lib/create-message");
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { StunMessageError, StunResponseError } from "../../src/lib/errors.js";
+import { messageType } from "../../src/lib/constants.js";
+import { createMessage } from "../../src/lib/create-message.js";
 
 test("should use ERROR-CODE attribute for StunResponseError", () => {
   const message = createMessage();

@@ -1,8 +1,6 @@
-"use strict";
+/** @typedef {import("../message/message.js").default} StunMessage */
 
-/** @typedef {import("../message/message")} StunMessage */
-
-const { attributeType } = require("./constants");
+import { attributeType } from "./constants.js";
 
 /**
  * Base class for STUN errors.
@@ -81,8 +79,4 @@ class StunResponseError extends StunError {
   }
 }
 
-module.exports = {
-  StunError,
-  StunMessageError,
-  StunResponseError,
-};
+export { StunError, StunMessageError, StunResponseError };

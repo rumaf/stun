@@ -1,17 +1,16 @@
-"use strict";
-
+import binaryData from "binary-data";
 const {
   encode,
   decode,
   types: { uint8, string, reserved },
-} = require("binary-data");
-const constants = require("../lib/constants");
-const StunAttribute = require("./stun-attribute");
+} = binaryData;
+import * as constants from "../lib/constants.js";
+import StunAttribute from "./stun-attribute.js";
 
 /**
  * This class implements STUN attribute for errors.
  */
-module.exports = class StunErrorCodeAttribute extends StunAttribute {
+export default class StunErrorCodeAttribute extends StunAttribute {
   #errorCode;
   #errorReason;
 
@@ -119,4 +118,4 @@ module.exports = class StunErrorCodeAttribute extends StunAttribute {
     encode(packet, encodeStream, schema);
     return true;
   }
-};
+}

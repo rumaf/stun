@@ -1,17 +1,17 @@
-"use strict";
+/** @typedef {import("../message/response.js").default} StunResponse */
 
-/** @typedef {import("../message/response")} StunResponse */
+import net from "node:net";
+import { debuglog } from "node:util";
+import StunServer from "./dgram-server.js";
+import StunRequest from "../message/request.js";
+import { messageType, eventNames } from "../lib/constants.js";
+import { createServer } from "./create-server.js";
+import { createMessage } from "../lib/create-message.js";
+import { tlsRequest } from "./tls-request.js";
 
-const net = require("node:net");
-const debug = require("node:util").debuglog("stun");
-const StunServer = require("../net/dgram-server");
-const StunRequest = require("../message/request");
-const { messageType, eventNames } = require("../lib/constants");
-const { createServer } = require("../net/create-server");
-const { createMessage } = require("../lib/create-message");
-const { tlsRequest } = require("../net/tls-request");
+const debug = debuglog("stun");
 
-module.exports = { request };
+export { request };
 
 /**
  * @typedef {Object} RequestOptions

@@ -1,11 +1,9 @@
-"use strict";
+import { test } from "node:test";
+import assert from "node:assert/strict";
 
-const { test } = require("node:test");
-const assert = require("node:assert/strict");
-
-const StunPasswordAlgorithmAttribute = require("../../src/attributes/stun-password-algorithm-attribute");
-const StunPasswordAlgorithmsAttribute = require("../../src/attributes/stun-password-algorithms-attribute");
-const { attributeType, attributeValueType, passwordAlgorithm } = require("../../src/lib/constants");
+import StunPasswordAlgorithmAttribute from "../../src/attributes/stun-password-algorithm-attribute.js";
+import StunPasswordAlgorithmsAttribute from "../../src/attributes/stun-password-algorithms-attribute.js";
+import { attributeType, attributeValueType, passwordAlgorithm } from "../../src/lib/constants.js";
 
 // --- StunPasswordAlgorithmAttribute (PASSWORD_ALGORITHM, 0x001D) ---
 

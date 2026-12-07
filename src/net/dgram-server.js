@@ -1,10 +1,8 @@
-"use strict";
-
-const Emitter = require("node:events");
-const StunRequest = require("../message/request");
-const decode = require("../message/decode");
-const constants = require("../lib/constants");
-const { StunMessageError, StunResponseError } = require("../lib/errors");
+import Emitter from "node:events";
+import StunRequest from "../message/request.js";
+import decode from "../message/decode.js";
+import * as constants from "../lib/constants.js";
+import { StunMessageError, StunResponseError } from "../lib/errors.js";
 
 const {
   eventNames: {
@@ -21,7 +19,7 @@ const isStunSuccessResponse = 0x100;
 const isStunErrorResponse = 0x110;
 
 // This class imlplements a STUN server.
-module.exports = class StunServer extends Emitter {
+export default class StunServer extends Emitter {
   #socket;
   #handleMessage;
   #handleClose;
@@ -161,4 +159,4 @@ module.exports = class StunServer extends Emitter {
     this.#socket = null;
     this.emit("close");
   }
-};
+}

@@ -1,9 +1,7 @@
-"use strict";
-
-const { test } = require("node:test");
-const assert = require("node:assert/strict");
-const { attributeType } = require("../../src/lib/constants");
-const StunUInt16Attribute = require("../../src/attributes/stun-uint16-attribute");
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { attributeType } from "../../src/lib/constants.js";
+import StunUInt16Attribute from "../../src/attributes/stun-uint16-attribute.js";
 
 const type = attributeType.RESPONSE_PORT;
 

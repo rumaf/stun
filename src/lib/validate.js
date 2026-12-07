@@ -1,21 +1,15 @@
-"use strict";
+/** @typedef {import("../message/message.js").default} StunMessage */
 
-/** @typedef {import("../message/message")} StunMessage */
-
-const crypto = require("node:crypto");
-const { crc32 } = require("node:zlib");
-const constants = require("./constants");
-const encode = require("../message/encode");
-const { integrityInput } = require("./util");
+import crypto from "node:crypto";
+import { crc32 } from "node:zlib";
+import * as constants from "./constants.js";
+import encode from "../message/encode.js";
+import { integrityInput } from "./util.js";
 
 const { FINGERPRINT, MESSAGE_INTEGRITY, MESSAGE_INTEGRITY_SHA256 } = constants.attributeType;
 const { kStunFingerprintXorValue, kStunFingerprintLength } = constants;
 
-module.exports = {
-  validateFingerprint,
-  validateMessageIntegrity,
-  validateMessageIntegritySha256,
-};
+export { validateFingerprint, validateMessageIntegrity, validateMessageIntegritySha256 };
 
 const toUInt32 = (x) => x >>> 0;
 

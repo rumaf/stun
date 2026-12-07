@@ -1,8 +1,6 @@
-"use strict";
-
-const { test } = require("node:test");
-const assert = require("node:assert/strict");
-const { messageType } = require("../../src/lib/constants");
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { messageType } from "../../src/lib/constants.js";
 
 test("rfc5766 message types", () => {
   // These constants taken from webrtc source code at

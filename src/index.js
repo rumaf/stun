@@ -1,25 +1,23 @@
-"use strict";
-
-const StunRequest = require("./message/request");
-const StunResponse = require("./message/response");
-const StunServer = require("./net/dgram-server");
-const defaultConstants = require("./lib/constants");
-const {
+import StunRequest from "./message/request.js";
+import StunResponse from "./message/response.js";
+import StunServer from "./net/dgram-server.js";
+import * as defaultConstants from "./lib/constants.js";
+import {
   validateFingerprint,
   validateMessageIntegrity,
   validateMessageIntegritySha256,
-} = require("./lib/validate");
-const { StunError, StunMessageError, StunResponseError } = require("./lib/errors");
-const { request } = require("./net/request");
-const { createServer } = require("./net/create-server");
-const { createMessage, createTransaction } = require("./lib/create-message");
-const encode = require("./message/encode");
-const decode = require("./message/decode");
+} from "./lib/validate.js";
+import { StunError, StunMessageError, StunResponseError } from "./lib/errors.js";
+import { request } from "./net/request.js";
+import { createServer } from "./net/create-server.js";
+import { createMessage, createTransaction } from "./lib/create-message.js";
+import encode from "./message/encode.js";
+import decode from "./message/decode.js";
 
 /** @type {Record<string, number | string>} */
 const constants = {};
 
-module.exports = {
+const api = {
   createMessage,
   createServer,
   createTransaction,
@@ -37,6 +35,27 @@ module.exports = {
   StunResponseError,
   constants,
 };
+
+export {
+  createMessage,
+  createServer,
+  createTransaction,
+  request,
+  validateFingerprint,
+  validateMessageIntegrity,
+  validateMessageIntegritySha256,
+  encode,
+  decode,
+  StunRequest,
+  StunResponse,
+  StunServer,
+  StunError,
+  StunMessageError,
+  StunResponseError,
+  constants,
+};
+
+export default api;
 
 // Build the public constants object from the internal constant groups.
 const prefix = (obj, pre) =>

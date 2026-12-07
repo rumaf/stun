@@ -1,13 +1,11 @@
-"use strict";
-
-const { test, mock } = require("node:test");
-const assert = require("node:assert/strict");
-const { isDeepStrictEqual } = require("node:util");
-const Emitter = require("node:events");
-const Server = require("../../src/net/dgram-server");
-const { StunMessageError, StunResponseError } = require("../../src/lib/errors");
-const { messageType } = require("../../src/lib/constants");
-const { createMessage } = require("../../src/lib/create-message");
+import { test, mock } from "node:test";
+import assert from "node:assert/strict";
+import { isDeepStrictEqual } from "node:util";
+import Emitter from "node:events";
+import Server from "../../src/net/dgram-server.js";
+import { StunMessageError, StunResponseError } from "../../src/lib/errors.js";
+import { messageType } from "../../src/lib/constants.js";
+import { createMessage } from "../../src/lib/create-message.js";
 
 /**
  * Create fake udp socket.

@@ -1,12 +1,10 @@
-"use strict";
-
-const { test } = require("node:test");
-const assert = require("node:assert/strict");
-const encode = require("../../src/message/encode");
-const { messageType, attributeType } = require("../../src/lib/constants");
-const StunRequest = require("../../src/message/request");
-const StunResponse = require("../../src/message/response");
-const attributes = require("../../src/lib/attributes");
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import encode from "../../src/message/encode.js";
+import { messageType, attributeType } from "../../src/lib/constants.js";
+import StunRequest from "../../src/message/request.js";
+import StunResponse from "../../src/message/response.js";
+import * as attributes from "../../src/lib/attributes.js";
 
 test("should encode request", () => {
   const message = new StunRequest();

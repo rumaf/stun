@@ -33,12 +33,12 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        # 22.2.0 is the `engines` floor, lts/* ... lts/-2 are the maintained LTS lines.
-        node-version: [22.2.0, lts/-2, lts/-1, lts/*]
+        # 22.12.0 is the `engines` floor, lts/* ... lts/-2 are the maintained LTS lines.
+        node-version: [22.12.0, lts/-2, lts/-1, lts/*]
         include:
-          - { os: windows-latest, node-version: 22.2.0 }
+          - { os: windows-latest, node-version: 22.12.0 }
           - { os: windows-latest, node-version: lts/* }
-          - { os: macos-latest, node-version: 22.2.0 }
+          - { os: macos-latest, node-version: 22.12.0 }
           - { os: macos-latest, node-version: lts/* }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

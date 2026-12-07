@@ -1,8 +1,6 @@
-"use strict";
+/** @typedef {import("../attributes/stun-attribute.js").default} StunAttribute */
 
-/** @typedef {import("../attributes/stun-attribute")} StunAttribute */
-
-const constants = require("../lib/constants");
+import * as constants from "../lib/constants.js";
 
 const { kStunTransactionIdLength } = constants;
 
@@ -11,7 +9,7 @@ const EMPTY_TRANSACTION_ID = Buffer.alloc(kStunTransactionIdLength, 0);
 /**
  * Base class for a STUN message.
  */
-module.exports = class StunMessage {
+export default class StunMessage {
   #type = 0;
   #transactionId = EMPTY_TRANSACTION_ID;
   #cookie = constants.kStunMagicCookie;
@@ -112,4 +110,4 @@ module.exports = class StunMessage {
       yield attribute;
     }
   }
-};
+}

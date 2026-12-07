@@ -1,12 +1,10 @@
-"use strict";
-
-const constants = require("../lib/constants");
-const StunByteStringAttribute = require("./stun-bytestring-attribute");
+import * as constants from "../lib/constants.js";
+import StunByteStringAttribute from "./stun-bytestring-attribute.js";
 
 /**
  * This class implements unknown STUN attribute.
  */
-module.exports = class StunUnknownAttribute extends StunByteStringAttribute {
+export default class StunUnknownAttribute extends StunByteStringAttribute {
   /**
    * Create `StunUnknownAttribute` instance from buffer.
    * @param {number} type
@@ -32,4 +30,4 @@ module.exports = class StunUnknownAttribute extends StunByteStringAttribute {
   write() {
     return false;
   }
-};
+}

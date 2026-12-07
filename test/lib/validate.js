@@ -1,11 +1,9 @@
-"use strict";
-
-const { test } = require("node:test");
-const assert = require("node:assert/strict");
-const { validateFingerprint, validateMessageIntegrity } = require("../../src/lib/validate");
-const constants = require("../../src/lib/constants");
-const decode = require("../../src/message/decode");
-const { createMessage } = require("../../src/lib/create-message");
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { validateFingerprint, validateMessageIntegrity } from "../../src/lib/validate.js";
+import * as constants from "../../src/lib/constants.js";
+import decode from "../../src/message/decode.js";
+import { createMessage } from "../../src/lib/create-message.js";
 
 const { SOFTWARE } = constants.attributeType;
 const { BINDING_RESPONSE } = constants.messageType;

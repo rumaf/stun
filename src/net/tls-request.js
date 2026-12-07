@@ -1,9 +1,7 @@
-"use strict";
+import tls from "node:tls";
+import decode from "../message/decode.js";
 
-const tls = require("node:tls");
-const decode = require("../message/decode");
-
-module.exports = { tlsRequest };
+export { tlsRequest };
 
 const STUN_HEADER_LENGTH = 20;
 
@@ -15,12 +13,12 @@ const STUN_HEADER_LENGTH = 20;
  *
  * @param {string} hostname
  * @param {number} port
- * @param {import('../message/request')} message STUN request to send.
+ * @param {import('../message/request.js').default} message STUN request to send.
  * @param {object} [options]
  * @param {number} [options.timeout=5000] Socket timeout in ms.
  * @param {boolean} [options.rejectUnauthorized=true] Reject untrusted TLS certificates.
  * @param {string|Buffer} [options.ca] Extra CA certificate(s) to trust.
- * @returns {Promise<import('../message/response')>}
+ * @returns {Promise<import('../message/response.js').default>}
  */
 function tlsRequest(hostname, port, message, options = {}) {
   const { timeout = 5000, rejectUnauthorized = true, ca } = options;

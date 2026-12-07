@@ -1,18 +1,16 @@
-"use strict";
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import tls from "node:tls";
+import { request } from "../../src/net/request.js";
+import decode from "../../src/message/decode.js";
+import StunResponse from "../../src/message/response.js";
+import { createMessage } from "../../src/lib/create-message.js";
+import { messageType } from "../../src/lib/constants.js";
 
-const { test, before, after } = require("node:test");
-const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
-const tls = require("node:tls");
-const { request } = require("../../src/net/request");
-const decode = require("../../src/message/decode");
-const StunResponse = require("../../src/message/response");
-const { createMessage } = require("../../src/lib/create-message");
-const { messageType } = require("../../src/lib/constants");
-
-const key = fs.readFileSync(path.join(__dirname, "../fixtures/key.pem"));
-const cert = fs.readFileSync(path.join(__dirname, "../fixtures/cert.pem"));
+const key = fs.readFileSync(path.join(import.meta.dirname, "../fixtures/key.pem"));
+const cert = fs.readFileSync(path.join(import.meta.dirname, "../fixtures/cert.pem"));
 
 let server;
 let port;

@@ -1,16 +1,14 @@
-"use strict";
-
-const binary = require("binary-data");
-const StunResponse = require("./response");
-const { StunMessagePacket } = require("../lib/protocol");
-const attributes = require("../lib/attributes");
-const { kStunMagicCookie } = require("../lib/constants");
+import binary from "binary-data";
+import StunResponse from "./response.js";
+import { StunMessagePacket } from "../lib/protocol.js";
+import * as attributes from "../lib/attributes.js";
+import { kStunMagicCookie } from "../lib/constants.js";
 
 // 20 byte header; 65535 is the biggest datagram we accept.
 const STUN_MIN_LENGTH = 20;
 const STUN_MAX_LENGTH = 0xffff;
 
-module.exports = decode;
+export default decode;
 
 /**
  * Decode the Buffer into the StunResponse.

@@ -1,9 +1,7 @@
-"use strict";
-
-const { test } = require("node:test");
-const assert = require("node:assert/strict");
-const crypto = require("node:crypto");
-const stun = require("../../src");
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import crypto from "node:crypto";
+import * as stun from "../../src/index.js";
 
 const { StunRequest, decode, constants } = stun;
 

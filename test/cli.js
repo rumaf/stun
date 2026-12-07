@@ -1,10 +1,8 @@
-"use strict";
-
-const { test } = require("node:test");
-const assert = require("node:assert/strict");
-const dgram = require("node:dgram");
-const { spawn } = require("node:child_process");
-const { request } = require("../src/net/request");
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import dgram from "node:dgram";
+import { spawn } from "node:child_process";
+import { request } from "../src/net/request.js";
 
 function freePort() {
   return new Promise((resolve) => {

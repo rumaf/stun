@@ -1,9 +1,7 @@
-"use strict";
-
-const { test } = require("node:test");
-const assert = require("node:assert/strict");
-const StunXorAddressAttribute = require("../../src/attributes/stun-xor-address-attribute");
-const constants = require("../../src/lib/constants");
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import StunXorAddressAttribute from "../../src/attributes/stun-xor-address-attribute.js";
+import * as constants from "../../src/lib/constants.js";
 
 const type = constants.attributeType.XOR_MAPPED_ADDRESS;
 

@@ -1,7 +1,5 @@
-"use strict";
-
-const StunMessage = require("./message");
-const { attributeType } = require("../lib/constants");
+import StunMessage from "./message.js";
+import { attributeType } from "../lib/constants.js";
 
 /**
  * Get a value of an attribute of the message.
@@ -47,7 +45,7 @@ function getStringAttribute(message, type) {
 /**
  * This class implements incoming STUN messages.
  */
-module.exports = class StunResponse extends StunMessage {
+export default class StunResponse extends StunMessage {
   /**
    * Get MAPPED_ADDRESS attribute.
    * @returns {AddressType}
@@ -199,4 +197,4 @@ module.exports = class StunResponse extends StunMessage {
   getAlternateDomain() {
     return getStringAttribute(this, attributeType.ALTERNATE_DOMAIN);
   }
-};
+}

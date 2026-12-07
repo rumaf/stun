@@ -1,15 +1,13 @@
-"use strict";
+/** @typedef {import("./message.js").default} StunMessage */
 
-/** @typedef {import("./message")} StunMessage */
-
-const binary = require("binary-data");
-const { StunMessagePacket, StunAttributePacket } = require("../lib/protocol");
+import binary from "binary-data";
+import { StunMessagePacket, StunAttributePacket } from "../lib/protocol.js";
 
 const {
   types: { array },
 } = binary;
 
-module.exports = encode;
+export default encode;
 
 /**
  * Encode the StunMessage to the Buffer.

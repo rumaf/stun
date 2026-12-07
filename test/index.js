@@ -1,9 +1,7 @@
-"use strict";
-
-const { test, describe } = require("node:test");
-const assert = require("node:assert/strict");
-const stun = require("../src/index");
-const constants = require("../src/lib/constants");
+import { test, describe } from "node:test";
+import assert from "node:assert/strict";
+import * as stun from "../src/index.js";
+import * as constants from "../src/lib/constants.js";
 
 describe("should export", () => {
   const exportTable = [

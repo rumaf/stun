@@ -1,9 +1,7 @@
-"use strict";
-
-const { test } = require("node:test");
-const assert = require("node:assert/strict");
-const constants = require("../../src/lib/constants");
-const StunByteStringAttribute = require("../../src/attributes/stun-bytestring-attribute");
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import * as constants from "../../src/lib/constants.js";
+import StunByteStringAttribute from "../../src/attributes/stun-bytestring-attribute.js";
 
 const type = constants.attributeType.USERNAME;
 

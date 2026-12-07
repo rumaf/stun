@@ -1,7 +1,5 @@
-"use strict";
-
-const constants = require("../lib/constants");
-const StunAttribute = require("./stun-attribute");
+import * as constants from "../lib/constants.js";
+import StunAttribute from "./stun-attribute.js";
 
 /**
  * This class implements the RFC 8489 PASSWORD-ALGORITHM attribute (0x001D).
@@ -17,7 +15,7 @@ const StunAttribute = require("./stun-attribute");
  *
  * Padding to a 4-byte boundary is handled by the outer STUN encoder.
  */
-module.exports = class StunPasswordAlgorithmAttribute extends StunAttribute {
+export default class StunPasswordAlgorithmAttribute extends StunAttribute {
   #algorithm;
   #params;
 
@@ -87,4 +85,4 @@ module.exports = class StunPasswordAlgorithmAttribute extends StunAttribute {
     this.#params.copy(buf, 4);
     return buf;
   }
-};
+}

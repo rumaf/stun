@@ -1,6 +1,4 @@
-"use strict";
-
-const stun = require("..");
+import * as stun from "../src/index.js";
 
 const server = stun.createServer({ type: "udp4" });
 

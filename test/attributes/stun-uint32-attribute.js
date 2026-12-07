@@ -1,9 +1,7 @@
-"use strict";
-
-const { test } = require("node:test");
-const assert = require("node:assert/strict");
-const constants = require("../../src/lib/constants");
-const StunUInt32Attribute = require("../../src/attributes/stun-uint32-attribute");
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import * as constants from "../../src/lib/constants.js";
+import StunUInt32Attribute from "../../src/attributes/stun-uint32-attribute.js";
 
 const type = constants.attributeType.FINGERPRINT;
 

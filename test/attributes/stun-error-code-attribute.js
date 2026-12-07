@@ -1,9 +1,7 @@
-"use strict";
-
-const { test } = require("node:test");
-const assert = require("node:assert/strict");
-const StunErrorCodeAttribute = require("../../src/attributes/stun-error-code-attribute");
-const constants = require("../../src/lib/constants");
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import StunErrorCodeAttribute from "../../src/attributes/stun-error-code-attribute.js";
+import * as constants from "../../src/lib/constants.js";
 
 const type = constants.attributeType.ERROR_CODE;
 const code = constants.errorCode.TRY_ALTERNATE;

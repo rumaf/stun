@@ -1,10 +1,8 @@
-"use strict";
-
-const { test } = require("node:test");
-const assert = require("node:assert/strict");
-const StunResponse = require("../../src/message/response");
-const decode = require("../../src/message/decode");
-const { messageType } = require("../../src/lib/constants");
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import StunResponse from "../../src/message/response.js";
+import decode from "../../src/message/decode.js";
+import { messageType } from "../../src/lib/constants.js";
 
 test("should decode", () => {
   const packet = Buffer.from([

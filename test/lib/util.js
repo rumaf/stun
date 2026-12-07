@@ -1,9 +1,7 @@
-"use strict";
-
-const { test } = require("node:test");
-const assert = require("node:assert/strict");
-const { createMessageType, ntop } = require("../../src/lib/util");
-const { classType, methods } = require("../../src/lib/constants");
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createMessageType, ntop } from "../../src/lib/util.js";
+import { classType, methods } from "../../src/lib/constants.js";
 
 test("createMessageType", () => {
   const BINDING_REQUEST = 0x0001;

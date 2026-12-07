@@ -1,16 +1,15 @@
-"use strict";
-
+import binaryData from "binary-data";
 const {
   encode,
   types: { buffer },
-} = require("binary-data");
-const constants = require("../lib/constants");
-const StunAttribute = require("./stun-attribute");
+} = binaryData;
+import * as constants from "../lib/constants.js";
+import StunAttribute from "./stun-attribute.js";
 
 /**
  * This class implements STUN attribute for strings and buffers.
  */
-module.exports = class StunByteStringAttribute extends StunAttribute {
+export default class StunByteStringAttribute extends StunAttribute {
   #value;
 
   /**
@@ -84,4 +83,4 @@ module.exports = class StunByteStringAttribute extends StunAttribute {
     encode(this.value, encodeStream, buffer(this.value.length));
     return true;
   }
-};
+}

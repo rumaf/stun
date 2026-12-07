@@ -1,12 +1,7 @@
-"use strict";
+import dgram from "node:dgram";
+import StunServer from "./dgram-server.js";
 
-const dgram = require("node:dgram");
-const StunServer = require("./dgram-server");
-
-module.exports = {
-  createServer,
-  createDgramServer,
-};
+export { createServer, createDgramServer };
 
 /**
  * Creates a new STUN server.

@@ -1,9 +1,7 @@
-"use strict";
-
 // This file contains various constants of the STUN protocol, as specified
 // in RFC 8489 (which obsoletes RFC 5389), and its descendants.
 
-const { createMessageType } = require("./util");
+import { createMessageType } from "./util.js";
 
 // These are the classes for STUN message types defined in RFC 5389.
 const classType = {
@@ -237,22 +235,18 @@ const kStunMessageIntegrityLength = kStunAttributeHeaderLength + kStunMessageInt
 const kStunMessageIntegritySha256Length =
   kStunAttributeHeaderLength + kStunMessageIntegritySha256Size;
 
-module.exports = {
+export {
   errorCode,
   errorReason,
   /** @type {Map<string, number>} */
   errorNames,
-
   classType,
   methods,
   messageType,
   attributeType,
-
   attributeValueType,
   passwordAlgorithm,
-
   eventNames,
-
   kStunFingerprintXorValue,
   kStunTransactionIdLength,
   kStunMagicCookie,
@@ -260,7 +254,6 @@ module.exports = {
   kStunMessageIntegritySize,
   kStunMessageIntegritySha256Size,
   kStunTypeMask,
-
   kStunAttributeHeaderLength,
   kStunFingerprintLength,
   kStunMessageIntegrityLength,

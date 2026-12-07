@@ -1,9 +1,7 @@
-"use strict";
-
-const { test } = require("node:test");
-const assert = require("node:assert/strict");
-const StunUInt16ListAttribute = require("../../src/attributes/stun-uint16list-attribute");
-const constants = require("../../src/lib/constants");
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import StunUInt16ListAttribute from "../../src/attributes/stun-uint16list-attribute.js";
+import * as constants from "../../src/lib/constants.js";
 
 const type = constants.attributeType.UNKNOWN_ATTRIBUTES;
 

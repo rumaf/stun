@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 
-"use strict";
-
-const dgram = require("node:dgram");
-const { parseArgs } = require("node:util");
-const stun = require(".");
-const { version } = require("../package");
+import dgram from "node:dgram";
+import { parseArgs } from "node:util";
+import * as stun from "./index.js";
+import pkg from "../package.json" with { type: "json" };
+const { version } = pkg;
 
 const { values: options } = parseArgs({
   strict: false, // ignore unknown flags, like minimist did

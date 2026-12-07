@@ -1,10 +1,4 @@
-"use strict";
-
-module.exports = {
-  createMessageType,
-  integrityInput,
-  ntop,
-};
+export { createMessageType, integrityInput, ntop };
 
 /**
  * Format of STUN Message Type Field defined in RFC 5389.

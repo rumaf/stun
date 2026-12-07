@@ -20,12 +20,12 @@ Session Traversal Utilities for NAT (STUN) server. Implements [RFC8489](https://
 npm i stun
 ```
 
-TypeScript declarations are included.
+The package is ESM only and ships TypeScript declarations. `require("stun")` works on Node.js 22.12 or later (`require(esm)`).
 
 ## Usage
 
 ```js
-const stun = require("stun");
+import * as stun from "stun";
 
 const res = await stun.request("stun.l.google.com:19302");
 console.log("your ip", res.getXorAddress().address);

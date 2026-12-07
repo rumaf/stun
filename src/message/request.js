@@ -1,20 +1,19 @@
-"use strict";
+/** @typedef {import("../attributes/stun-attribute.js").default} StunAttribute */
 
-/** @typedef {import("../attributes/stun-attribute")} StunAttribute */
-
-const crypto = require("node:crypto");
-const { crc32 } = require("node:zlib");
+import crypto from "node:crypto";
+import { crc32 } from "node:zlib";
+import binaryData from "binary-data";
 const {
   createEncodeStream,
   encode,
   encodingLength,
   types: { array },
-} = require("binary-data");
-const StunMessage = require("./message");
-const constants = require("../lib/constants");
-const attributes = require("../lib/attributes");
-const { integrityInput } = require("../lib/util");
-const { StunMessagePacket, StunAttributePacket } = require("../lib/protocol");
+} = binaryData;
+import StunMessage from "./message.js";
+import * as constants from "../lib/constants.js";
+import * as attributes from "../lib/attributes.js";
+import { integrityInput } from "../lib/util.js";
+import { StunMessagePacket, StunAttributePacket } from "../lib/protocol.js";
 
 const {
   attributeType,
@@ -473,4 +472,4 @@ function assertBindingRequest(type) {
   }
 }
 
-module.exports = StunRequest;
+export default StunRequest;

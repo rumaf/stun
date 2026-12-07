@@ -1,14 +1,12 @@
-"use strict";
-
-const { test, mock, before, after } = require("node:test");
-const assert = require("node:assert/strict");
-const dgram = require("node:dgram");
-const { request } = require("../../src/net/request");
-const StunResponse = require("../../src/message/response");
-const { createMessage } = require("../../src/lib/create-message");
-const { messageType, eventNames } = require("../../src/lib/constants");
-const StunServer = require("../../src/net/dgram-server");
-const { createServer } = require("../../src/net/create-server");
+import { test, mock, before, after } from "node:test";
+import assert from "node:assert/strict";
+import dgram from "node:dgram";
+import { request } from "../../src/net/request.js";
+import StunResponse from "../../src/message/response.js";
+import { createMessage } from "../../src/lib/create-message.js";
+import { messageType, eventNames } from "../../src/lib/constants.js";
+import StunServer from "../../src/net/dgram-server.js";
+import { createServer } from "../../src/net/create-server.js";
 
 // Local STUN server so the tests need no internet.
 let local;

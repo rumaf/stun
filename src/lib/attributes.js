@@ -1,27 +1,21 @@
-"use strict";
-
-/** @typedef {import("../message/message")} StunMessage */
-/** @typedef {import("../attributes/stun-attribute")} StunAttribute */
+/** @typedef {import("../message/message.js").default} StunMessage */
+/** @typedef {import("../attributes/stun-attribute.js").default} StunAttribute */
 
 // This file implements utility functions for working with atributes.
 
-const StunAddressAttribute = require("../attributes/stun-address-attribute");
-const StunXorAddressAttribute = require("../attributes/stun-xor-address-attribute");
-const StunUInt32Attribute = require("../attributes/stun-uint32-attribute");
-const StunByteStringAttribute = require("../attributes/stun-bytestring-attribute");
-const StunErrorCodeAttribute = require("../attributes/stun-error-code-attribute");
-const StunUInt16ListAttribute = require("../attributes/stun-uint16list-attribute");
-const StunUnknownAttribute = require("../attributes/stun-unknown-attribute");
-const StunUInt16Attribute = require("../attributes/stun-uint16-attribute");
-const StunPasswordAlgorithmAttribute = require("../attributes/stun-password-algorithm-attribute");
-const StunPasswordAlgorithmsAttribute = require("../attributes/stun-password-algorithms-attribute");
-const { attributeType, attributeValueType } = require("./constants");
+import StunAddressAttribute from "../attributes/stun-address-attribute.js";
+import StunXorAddressAttribute from "../attributes/stun-xor-address-attribute.js";
+import StunUInt32Attribute from "../attributes/stun-uint32-attribute.js";
+import StunByteStringAttribute from "../attributes/stun-bytestring-attribute.js";
+import StunErrorCodeAttribute from "../attributes/stun-error-code-attribute.js";
+import StunUInt16ListAttribute from "../attributes/stun-uint16list-attribute.js";
+import StunUnknownAttribute from "../attributes/stun-unknown-attribute.js";
+import StunUInt16Attribute from "../attributes/stun-uint16-attribute.js";
+import StunPasswordAlgorithmAttribute from "../attributes/stun-password-algorithm-attribute.js";
+import StunPasswordAlgorithmsAttribute from "../attributes/stun-password-algorithms-attribute.js";
+import { attributeType, attributeValueType } from "./constants.js";
 
-module.exports = {
-  create,
-  parse,
-  getValueType,
-};
+export { create, parse, getValueType };
 
 /**
  * @param {number} attributeType_ Attribute type.

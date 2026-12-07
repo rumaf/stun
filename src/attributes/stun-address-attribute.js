@@ -1,16 +1,16 @@
-"use strict";
-
-const net = require("node:net");
-const assert = require("node:assert");
+import net from "node:net";
+import assert from "node:assert";
+import binaryData from "binary-data";
 const {
   encode,
   decode,
   types: { uint8, uint16be, buffer, reserved },
-} = require("binary-data");
-const { pton4, pton6 } = require("ip2buf");
-const { ntop } = require("../lib/util");
-const constants = require("../lib/constants");
-const StunAttribute = require("./stun-attribute");
+} = binaryData;
+import ip2buf from "ip2buf";
+const { pton4, pton6 } = ip2buf;
+import { ntop } from "../lib/util.js";
+import * as constants from "../lib/constants.js";
+import StunAttribute from "./stun-attribute.js";
 
 const STUN_ADDRESS_4 = 1;
 const STUN_ADDRESS_6 = 2;
@@ -28,7 +28,7 @@ const AddressPacket = {
 /**
  * This class implements STUN attribute for ip/port pair.
  */
-module.exports = class StunAddressAttribute extends StunAttribute {
+export default class StunAddressAttribute extends StunAttribute {
   #port;
   #address;
   #family;
@@ -153,7 +153,7 @@ module.exports = class StunAddressAttribute extends StunAttribute {
     encode(packet, encodeStream, AddressPacket);
     return true;
   }
-};
+}
 
 /**
  * Check if argument is valid port.
