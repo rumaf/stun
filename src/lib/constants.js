@@ -14,7 +14,7 @@ const classType = {
 const methods = {
   BINDING: 0x0001,
 
-  // RFC5766-defined methods.
+  // RFC8656-defined methods.
   ALLOCATE: 0x003,
   REFRESH: 0x004,
   SEND: 0x006,
@@ -30,7 +30,7 @@ const messageType = {
   BINDING_RESPONSE: createMessageType(methods.BINDING, classType.RESPONSE),
   BINDING_ERROR_RESPONSE: createMessageType(methods.BINDING, classType.ERROR),
 
-  // RFC5766-defined types.
+  // RFC8656-defined types.
   ALLOCATE_REQUEST: createMessageType(methods.ALLOCATE, classType.REQUEST),
   ALLOCATE_RESPONSE: createMessageType(methods.ALLOCATE, classType.RESPONSE),
   ALLOCATE_ERROR_RESPONSE: createMessageType(methods.ALLOCATE, classType.ERROR),
@@ -56,10 +56,10 @@ const errorCode = {
   STALE_NONCE: 438,
   SERVER_ERROR: 500,
 
-  // RFC 5245-defined errors.
+  // RFC 8445-defined errors.
   ROLE_CONFLICT: 487,
 
-  // RFC 5766-defined errors.
+  // RFC 8656-defined errors.
   FORBIDDEN: 403,
   ALLOCATION_MISMATCH: 437,
   ADDRESS_FAMILY_NOT_SUPPORTED: 440,
@@ -82,10 +82,10 @@ const errorReason = {
   STALE_NONCE: "Stale Nonce",
   SERVER_ERROR: "Server Error",
 
-  // RFC 5245-defined errors.
+  // RFC 8445-defined errors.
   ROLE_CONFLICT: "Role Conflict",
 
-  // RFC 5766-defined errors.
+  // RFC 8656-defined errors.
   FORBIDDEN: "Forbidden",
   ALLOCATION_MISMATCH: "Allocation Mismatch",
   ADDRESS_FAMILY_NOT_SUPPORTED: "Address Family not Supported",
@@ -122,7 +122,7 @@ const attributeType = {
   // Google
   RETRANSMIT_COUNT: 0xff00,
 
-  // RFC 5245 ICE STUN attributes.
+  // RFC 8445 ICE STUN attributes.
 
   // Required
   PRIORITY: 0x0024,
@@ -136,7 +136,7 @@ const attributeType = {
   NOMINATION: 0xc001,
   NETWORK_INFO: 0xc057,
 
-  // RFC5766 TURN attributes
+  // RFC8656 TURN attributes
   CHANNEL_NUMBER: 0x000c,
   LIFETIME: 0x000d,
   XOR_PEER_ADDRESS: 0x0012,

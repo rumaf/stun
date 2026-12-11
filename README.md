@@ -610,7 +610,7 @@ These are the event names for STUN messages above:
 - `STUN_EVENT_BINDING_RESPONSE`
 - `STUN_EVENT_BINDING_ERROR_RESPONSE`
 
-These are the types of STUN messages defined in [RFC5766](https://tools.ietf.org/html/rfc5766):
+These are the types of STUN messages defined in [RFC8656](https://www.rfc-editor.org/rfc/rfc8656.html):
 
 - `STUN_ALLOCATE_REQUEST`
 - `STUN_ALLOCATE_RESPONSE`
